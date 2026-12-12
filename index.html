@@ -353,9 +353,7 @@ details.cm[open] summary::after{content:"접기 ▴"}
       <button class="sm" id="editBtn">✎ 편집</button>
       <button class="sm save" id="saveBtn" disabled title="변경한 내용을 엑셀 파일에 저장합니다">💾 저장</button>
       <button class="sm" id="undoBtn" disabled title="저장하지 않은 변경을 버리고 엑셀 파일 내용으로 되돌립니다">↺ 변경 취소</button>
-      <span class="ckrow"><label class="ck" title="항목설명 열 보기"><input type="checkbox" id="showDesc"> 항목설명</label><label class="ck" title="월 예산 계획액 열 보기"><input type="checkbox" id="showBud"> 월 예산</label></span>
-      <span class="lb">실적 옆 (▲▼%)는 월 예산 계획액 대비 증감 · <span style="color:var(--blue)">파랑</span> 좋음 · <span style="color:var(--bad)">빨강</span> 주의</span>
-    </div>
+      <span class="ckrow"><label class="ck" title="항목설명 열 보기"><input type="checkbox" id="showDesc"> 항목설명</label><label class="ck" title="월 예산 계획액 열 보기"><input type="checkbox" id="showBud"> 월 예산</label></span>    </div>
     <div class="scroll" id="gridWrap"><table class="grid" id="grid"></table></div>
     <div class="rowacts"><button class="sm" id="addItem">+ 항목 추가</button></div>
   </section>
@@ -863,7 +861,10 @@ function kindSelect(i,kind){
   return`<select data-k="${i}" title="구분">${known?"":`<option selected>${esc(kind||"(미지정)")}</option>`}${opts}</select>`;
 }
 // 계획액 대비 증감 표시: 수입·저축투자는 많으면 파랑/적으면 빨강, 지출은 많으면 빨강/적으면 파랑
+// 사용자 요청으로 표시하지 않음 (다시 보이려면 SHOW_VAR=true)
+const SHOW_VAR=false;
 function vr(card,a,b){
+  if(!SHOW_VAR)return"";
   b=Math.round(b);if(!card||!a||!(b>0)||a===b)return"";
   const d=a-b,up=d>0,p=Math.round(Math.abs(d)/b*100),good=card==="지출"?!up:up;
   return`<span class="vr ${good?"b":"r"}" title="계획 ${N(b)}원 대비 ${up?"+":"−"}${N(Math.abs(d))}원 ${up?"상승":"하락"}">(${up?"▲":"▼"}${p||"<1"}%)</span>`;
