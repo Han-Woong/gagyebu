@@ -153,6 +153,18 @@ th.cur{background:#3a6fd0 !important}
 .grid td.ds input.txt{font-size:12px;color:var(--tx)}
 .grid.nodesc .ds{display:none}
 .grid.nobud .s3{display:none}
+/* 구분 합계 열: 같은 구분끼리 한 칸으로 묶어 표시 */
+.grid .sg{width:112px;min-width:112px;max-width:112px}
+.grid tbody td.sg{background:var(--tb-zebra);font-weight:700;vertical-align:middle}
+.grid tbody tr.tot td.sg{background:var(--tb-tot)}
+.grid.nogrp .sg{display:none}
+/* 항목 순서 바꾸기 손잡이 (편집 모드) */
+.grid .mv{flex:0 0 auto;border:0;background:transparent;color:var(--mut);padding:4px 3px;font-size:16px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.grid .mv:hover{color:var(--pri)}.grid .mv.one{visibility:hidden}
+.grid.moving,.grid.moving *{cursor:grabbing!important}
+.grid tr.drag td:not(.sg):not(.s1){background:color-mix(in srgb,var(--pri) 18%,var(--card))}
+.grid tr.dropb td:not(.sg):not(.s1){box-shadow:inset 0 3px 0 var(--pri)}
+.grid tr.dropa td:not(.sg):not(.s1){box-shadow:inset 0 -3px 0 var(--pri)}
 .grid .cv{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .grid .cv input.num{min-width:84px}
 .vr{font-size:10.5px;font-weight:600;margin-left:3px;white-space:nowrap}
@@ -275,6 +287,9 @@ details.cm[open] summary::after{content:"접기 ▴"}
   .grid .s1{width:66px;min-width:66px;max-width:66px;padding:1px 2px}
   .grid .s2{left:66px;width:86px;min-width:86px;max-width:86px;padding:1px 2px}
   .grid .s3{width:84px;min-width:84px;max-width:84px;padding:4px 4px}
+  .grid .sg{width:80px;min-width:80px;max-width:80px;padding:4px 4px}
+  #gridWrap.edit .grid .s2{width:116px;min-width:116px;max-width:116px}
+  .grid .mv{padding:8px 4px}
   .grid td.s1 select{padding:4px 0;font-size:12px}
   .grid .del{padding:2px 3px}
   td input.num{min-width:70px;padding:5px 2px}
@@ -365,7 +380,7 @@ details.cm[open] summary::after{content:"접기 ▴"}
       <button class="sm" id="editBtn">✎ 편집</button>
       <button class="sm save" id="saveBtn" disabled title="변경한 내용을 엑셀 파일에 저장합니다">💾 저장</button>
       <button class="sm" id="undoBtn" disabled title="저장하지 않은 변경을 버리고 엑셀 파일 내용으로 되돌립니다">↺ 변경 취소</button>
-      <span class="ckrow"><label class="ck" title="항목설명 열 보기"><input type="checkbox" id="showDesc"> 항목설명</label><label class="ck" title="월 예산 계획액 열 보기"><input type="checkbox" id="showBud"> 월 예산</label></span>    </div>
+      <span class="ckrow"><label class="ck" title="구분별 합계 열 보기"><input type="checkbox" id="showGrp"> 구분 합계</label><label class="ck" title="항목설명 열 보기"><input type="checkbox" id="showDesc"> 항목설명</label><label class="ck" title="월 예산 계획액 열 보기"><input type="checkbox" id="showBud"> 월 예산</label></span>    </div>
     <div class="scroll" id="gridWrap"><table class="grid" id="grid"></table></div>
     <div class="rowacts"><button class="sm" id="addItem">+ 항목 추가</button></div>
   </section>
@@ -895,20 +910,23 @@ function vr(card,a,b){
   return`<span class="vr ${good?"b":"r"}" title="계획 ${N(b)}원 대비 ${up?"+":"−"}${N(Math.abs(d))}원 ${up?"상승":"하락"}">(${up?"▲":"▼"}${p||"<1"}%)</span>`;
 }
 let EDIT=false;
-function gridHint(hidden){$("gHint").textContent=EDIT?"(편집 중 — 다 고친 뒤 💾 저장을 눌러야 엑셀에 반영됩니다)":
+function gridHint(hidden){$("gHint").textContent=EDIT?"(편집 중 — ≡를 끌면 같은 구분 안에서 순서 변경 · 다 고친 뒤 💾 저장을 눌러야 엑셀에 반영됩니다)":
   `(보기 모드${hidden?` — 이 기간에 금액이 없는 항목 ${hidden}개 숨김`:""} · ✎ 편집을 누르면 모든 항목이 보이고 고칠 수 있습니다)`}
 function renderGrid(){
   const ms=range(M.gs,M.ge),cur=nowYM();
   $("grid").classList.toggle("nodesc",!$("showDesc").checked);
   $("grid").classList.toggle("nobud",!$("showBud").checked);
-  let h=`<thead><tr><th class="s1">구분</th><th class="s2">항목명</th><th class="ds">항목설명</th><th class="s3">월 예산 계획액</th>${ms.map(m=>`<th${m===cur?' class="cur"':""}>${lab(m)}</th>`).join("")}<th class="sum">합계</th><th class="avg">월평균</th></tr></thead><tbody>`;
+  $("grid").classList.toggle("nogrp",!$("showGrp").checked);
+  let h=`<thead><tr><th class="s1">구분</th><th class="sg" title="표시 기간의 구분별 합계">구분 합계</th><th class="s2">항목명</th><th class="ds">항목설명</th><th class="s3">월 예산 계획액</th>${ms.map(m=>`<th${m===cur?' class="cur"':""}>${lab(m)}</th>`).join("")}<th class="sum">합계</th><th class="avg">월평균</th></tr></thead><tbody>`;
   // 보기 모드: 선택한 기간에 금액이 하나도 없는 항목은 숨김 (편집 모드에서는 모두 표시)
-  let hidden=0;
-  sortedItems().forEach(({it,i})=>{const c=catOf(it.kind),card=c&&c.card;
-    if(!EDIT&&!ms.some(m=>it.vals[m])){hidden++;return}
-    h+=`<tr><td class="s1" style="background:var(--k-${c?c.card:"x"})">`+(EDIT?kindSelect(i,it.kind):`<span class="vt">${esc(it.kind)||'<span class="z">미지정</span>'}</span>`)+`</td>`;
+  const list=sortedItems(),rows=EDIT?list:list.filter(({it})=>ms.some(m=>it.vals[m])),hidden=list.length-rows.length;
+  rows.forEach(({it,i},r)=>{const c=catOf(it.kind),card=c&&c.card;
+    // 같은 구분이 이어지는 줄 수만큼 합계 칸을 묶음
+    let sg="";if(!r||rows[r-1].it.kind!==it.kind){let z=r+1;while(z<rows.length&&rows[z].it.kind===it.kind)z++;sg=`<td class="sg" rowspan="${z-r}" data-gk="${esc(it.kind)}"></td>`}
+    const one=M.items.filter(x=>x.kind===it.kind).length<2;
+    h+=`<tr data-row="${i}"><td class="s1" style="background:var(--k-${c?c.card:"x"})">`+(EDIT?kindSelect(i,it.kind):`<span class="vt">${esc(it.kind)||'<span class="z">미지정</span>'}</span>`)+`</td>`+sg;
     if(EDIT){
-      h+=`<td class="s2"><div class="nm"><input class="txt" data-n="${i}" value="${esc(it.name)}" placeholder="항목명"><button class="del" data-del="${i}" title="이 항목 삭제">×</button></div></td>`+
+      h+=`<td class="s2"><div class="nm"><button type="button" class="mv${one?" one":""}" data-mv="${i}" title="끌어서 순서 바꾸기 (같은 구분 안에서, 키보드 ↑↓)" aria-label="순서 바꾸기">≡</button><input class="txt" data-n="${i}" value="${esc(it.name)}" placeholder="항목명"><button class="del" data-del="${i}" title="이 항목 삭제">×</button></div></td>`+
         `<td class="ds"><input class="txt" data-d="${i}" value="${esc(it.desc||"")}" placeholder="설명 입력"></td>`+
         `<td class="s3"><input class="num" inputmode="numeric" data-b="${i}" value="${N(it.budget)}"></td>`+
         ms.map(m=>`<td class="m"><div class="cv"><input class="num" inputmode="numeric" data-i="${i}" data-m="${m}" value="${N(it.vals[m]||0)}"><span class="vs" data-vi="${i}" data-vm="${m}">${vr(card,it.vals[m]||0,it.budget)}</span></div></td>`).join("");
@@ -920,9 +938,10 @@ function renderGrid(){
     }
     h+=`<td class="sum" id="ga-${i}"></td><td class="avg" id="gv-${i}"></td></tr>`;
   });
-  if(!EDIT&&hidden&&hidden===M.items.length)h+=`<tr><td colspan="${ms.length+6}" style="text-align:center;color:var(--mut);padding:14px">이 기간에 입력된 금액이 없습니다. 기간을 바꾸거나 ✎ 편집에서 입력하세요.</td></tr>`;
-  [["inc","수입","합계",""],["inv","저축·투자","합계",""],["exp","지출","합계",""],["bal","잔액","수입−저축투자−지출","bal"]].forEach(([k,a,b,c])=>{
-    h+=`<tr class="tot ${c}"><td class="s1">${a}</td><td class="s2" style="text-align:center">${b}</td><td class="ds"></td><td class="s3" id="gt-b-${k}"></td>${ms.map(m=>`<td id="gt-${k}-${m}"></td>`).join("")}<td class="sum" id="gt-${k}-sum"></td><td class="avg" id="gt-${k}-avg"></td></tr>`});
+  if(!EDIT&&hidden&&hidden===M.items.length)h+=`<tr><td colspan="${ms.length+7}" style="text-align:center;color:var(--mut);padding:14px">이 기간에 입력된 금액이 없습니다. 기간을 바꾸거나 ✎ 편집에서 입력하세요.</td></tr>`;
+  // 구분별 합계는 구분 오른쪽 열로 옮기고, 맨 아래에는 잔액만 표시
+  [["bal","잔액","수입−저축투자−지출","bal"]].forEach(([k,a,b,c])=>{
+    h+=`<tr class="tot ${c}"><td class="s1">${a}</td><td class="sg"></td><td class="s2" style="text-align:center">${b}</td><td class="ds"></td><td class="s3" id="gt-b-${k}"></td>${ms.map(m=>`<td id="gt-${k}-${m}"></td>`).join("")}<td class="sum" id="gt-${k}-sum"></td><td class="avg" id="gt-${k}-avg"></td></tr>`});
   $("grid").innerHTML=h+"</tbody>";
   gridHint(hidden);
   updTotals();
@@ -942,12 +961,18 @@ $("editBtn").onclick=()=>{if(EDIT&&document.activeElement&&$("grid").contains(do
   $("showBud").checked=b==="1";
   $("showBud").onchange=()=>{try{localStorage.setItem("chad-bud",$("showBud").checked?"1":"0")}catch(e){}
     $("grid").classList.toggle("nobud",!$("showBud").checked)};
+  // 구분 합계 열: 처음엔 보임
+  let gq=null;try{gq=localStorage.getItem("chad-grp")}catch(e){}
+  $("showGrp").checked=gq!=="0";
+  $("showGrp").onchange=()=>{try{localStorage.setItem("chad-grp",$("showGrp").checked?"1":"0")}catch(e){}
+    $("grid").classList.toggle("nogrp",!$("showGrp").checked)};
   setEdit(false)})();
 function updTotals(){
   const ms=range(M.gs,M.ge),B={수입:0,저축투자:0,지출:0},A={};
   M.items.forEach(it=>{const c=catOf(it.kind);if(!c)return;B[c.card]+=it.budget;ms.forEach(m=>{const k=c.card+"|"+m;A[k]=(A[k]||0)+(it.vals[m]||0)})});
   const g=k=>A[k]||0,set=(id,html)=>{const el=$(id);if(el)el.innerHTML=html};
-  [["inc","수입"],["inv","저축투자"],["exp","지출"]].forEach(([k,grp])=>{set("gt-b-"+k,N(B[grp]));ms.forEach(m=>{const v=g(grp+"|"+m);set(`gt-${k}-${m}`,N(v)+vr(grp,v,B[grp]))})});
+  const K={};M.items.forEach(it=>K[it.kind]=(K[it.kind]||0)+ms.reduce((t,m)=>t+(it.vals[m]||0),0));
+  document.querySelectorAll("#grid td[data-gk]").forEach(td=>td.textContent=N(K[td.dataset.gk]));
   set("gt-b-bal",sgn(B["수입"]-B["저축투자"]-B["지출"]));
   ms.forEach(m=>set("gt-bal-"+m,sgn(g("수입|"+m)-g("저축투자|"+m)-g("지출|"+m))));
   // 오른쪽 끝 합계·월평균 (월평균은 월 예산 계획액 대비 증감 표시)
@@ -955,7 +980,6 @@ function updTotals(){
   const cur=nowYM(),n=ms.filter(m=>m<=cur).length||ms.length||1,sumOf=grp=>ms.reduce((t,m)=>t+g(grp+"|"+m),0);
   M.items.forEach((it,i)=>{const c=catOf(it.kind),t=ms.reduce((x,m)=>x+(it.vals[m]||0),0),a=Math.round(t/n);
     set("ga-"+i,t?N(t):'<span class="z">-</span>');set("gv-"+i,t?N(a)+vr(c&&c.card,a,it.budget):'<span class="z">-</span>')});
-  [["inc","수입"],["inv","저축투자"],["exp","지출"]].forEach(([k,grp])=>{const t=sumOf(grp),a=Math.round(t/n);set(`gt-${k}-sum`,N(t));set(`gt-${k}-avg`,N(a)+vr(grp,a,B[grp]))});
   const tb=sumOf("수입")-sumOf("저축투자")-sumOf("지출");set("gt-bal-sum",sgn(tb));set("gt-bal-avg",sgn(Math.round(tb/n)));
 }
 $("grid").addEventListener("input",e=>{
@@ -976,6 +1000,36 @@ $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if
   M.items.splice(+b.dataset.del,1);renderAll();touch()});
 $("grid").addEventListener("focusout",e=>{const t=e.target;if(t.classList.contains("num"))t.value=N(parseNum(t.value))});
 $("grid").addEventListener("focusin",e=>{const t=e.target;if(t.classList.contains("num")&&parseNum(t.value)===0)t.select()});
+/* 항목 순서 바꾸기: 같은 구분 안에서만 (손잡이 끌기 또는 ↑↓ 키) */
+function moveItem(i,to){ // i: M.items 번호, to: 같은 구분 안에서의 새 위치
+  const kind=M.items[i].kind,slots=M.items.map((x,j)=>j).filter(j=>M.items[j].kind===kind),from=slots.indexOf(i);
+  to=Math.max(0,Math.min(slots.length-1,to));if(to===from)return i;
+  const a=slots.map(j=>M.items[j]);a.splice(to,0,a.splice(from,1)[0]);slots.forEach((j,k)=>M.items[j]=a[k]);
+  const w=$("gridWrap"),x=w.scrollLeft,y=w.scrollTop;renderGrid();w.scrollLeft=x;w.scrollTop=y;touch();return slots[to]}
+let DR=null;
+function dragMark(){ // 손가락·마우스 높이에 맞는 놓을 위치 표시
+  const{rows,from,y}=DR;let pos=rows.length;
+  for(let k=0;k<rows.length;k++){const b=rows[k].getBoundingClientRect();if(y<b.top+b.height/2){pos=k;break}}
+  DR.to=pos>from?pos-1:pos;
+  rows.forEach((r,k)=>{r.classList.toggle("dropb",DR.to!==from&&k===pos);r.classList.toggle("dropa",DR.to!==from&&pos===rows.length&&k===rows.length-1)})}
+function dragScroll(){if(!DR)return;const w=$("gridWrap"),b=w.getBoundingClientRect(),t=Math.max(b.top,0)+60,e=Math.min(b.bottom,innerHeight)-40;
+  const d=DR.y<t?-8:DR.y>e?8:0;if(d&&DR.moved){w.scrollTop+=d;dragMark()}
+  DR.raf=requestAnimationFrame(dragScroll)}
+function dragEnd(drop){if(!DR)return;const d=DR;DR=null;cancelAnimationFrame(d.raf);
+  $("grid").classList.remove("moving");d.rows.forEach(r=>r.classList.remove("drag","dropb","dropa"));
+  if(drop&&d.moved&&d.to!==d.from)moveItem(d.i,d.to)}
+$("grid").addEventListener("pointerdown",e=>{const h=e.target.closest("[data-mv]");if(!h||e.button||DR)return;e.preventDefault();
+  const i=+h.dataset.mv,kind=M.items[i].kind,rows=[...document.querySelectorAll("#grid tr[data-row]")].filter(r=>M.items[+r.dataset.row].kind===kind);
+  const from=rows.findIndex(r=>+r.dataset.row===i);
+  DR={i,rows,from,to:from,y:e.clientY,y0:e.clientY,moved:false,id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(x){}
+  rows[from].classList.add("drag");$("grid").classList.add("moving");DR.raf=requestAnimationFrame(dragScroll)});
+$("grid").addEventListener("pointermove",e=>{if(!DR||e.pointerId!==DR.id)return;DR.y=e.clientY;if(Math.abs(DR.y-DR.y0)>4)DR.moved=true;if(DR.moved)dragMark()});
+$("grid").addEventListener("pointerup",e=>{if(DR&&e.pointerId===DR.id)dragEnd(true)});
+$("grid").addEventListener("pointercancel",e=>{if(DR&&e.pointerId===DR.id)dragEnd(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DR)dragEnd(false)});
+$("grid").addEventListener("keydown",e=>{const h=e.target.closest("[data-mv]");if(!h||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();
+  const i=+h.dataset.mv,pos=M.items.filter((x,j)=>j<i&&x.kind===M.items[i].kind).length,ni=moveItem(i,pos+(e.key==="ArrowUp"?-1:1));
+  const nh=document.querySelector(`#grid [data-mv="${ni}"]`);if(nh)nh.focus()});
 $("addItem").onclick=()=>{if(!M)return;
   if(!M.cats.length){alert("먼저 카테고리 관리에서 구분을 추가하세요.");return}
   openAdd()};
