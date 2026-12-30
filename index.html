@@ -158,14 +158,16 @@ th.cur{background:#3a6fd0 !important}
 .grid tbody td.sg{background:var(--tb-zebra);font-weight:700;vertical-align:middle}
 .grid tbody tr.tot td.sg{background:var(--tb-tot)}
 .grid.nogrp .sg{display:none}
-/* 항목 순서 바꾸기 손잡이 (편집 모드) */
-.grid .mv{flex:0 0 auto;border:0;background:transparent;color:var(--mut);padding:4px 3px;font-size:16px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.grid .mv:hover{color:var(--pri)}.grid .mv.one{visibility:hidden}
-.grid.moving,.grid.moving *{cursor:grabbing!important}
-.grid tr.drag td:not(.sg):not(.s1){background:color-mix(in srgb,var(--pri) 18%,var(--card))}
-.grid tr.dropb td:not(.sg):not(.s1){box-shadow:inset 0 3px 0 var(--pri)}
-.grid tr.dropa td:not(.sg):not(.s1){box-shadow:inset 0 -3px 0 var(--pri)}
-.grid .cv{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+/* 항목 순서 바꾸기 (편집 모드): 줄이 손을 따라 움직이고 나머지 줄은 비켜남 */
+#gridWrap.edit .grid .s2{width:172px;min-width:172px;max-width:172px}
+.grid .mv{flex:0 0 28px;align-self:stretch;min-height:28px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:var(--bg);color:var(--mut);padding:0;font-size:18px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grid .mv:hover{color:#fff;background:var(--pri)}.grid .mv.one{visibility:hidden}
+.grid.moving,.grid.moving *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.grid.moving tr[data-row] td:not(.sg):not(.s1){transition:transform .14s ease}
+.grid.moving tr.drag td:not(.sg):not(.s1){transition:none;background:color-mix(in srgb,var(--pri) 24%,var(--card));box-shadow:0 5px 12px rgba(0,0,0,.28),inset 0 2px 0 var(--pri),inset 0 -2px 0 var(--pri)}
+.grid.moving tr.drag td:not(.sg):not(.s1):not(.s2){position:relative;z-index:1}
+.grid.moving tr.drag td.s2{z-index:3}
+.grid.moving tr.drag .mv{background:var(--pri);color:#fff}.grid .cv{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .grid .cv input.num{min-width:84px}
 .vr{font-size:10.5px;font-weight:600;margin-left:3px;white-space:nowrap}
 .vr.b{color:var(--blue)}.vr.r{color:var(--bad)}
@@ -288,8 +290,8 @@ details.cm[open] summary::after{content:"접기 ▴"}
   .grid .s2{left:66px;width:86px;min-width:86px;max-width:86px;padding:1px 2px}
   .grid .s3{width:84px;min-width:84px;max-width:84px;padding:4px 4px}
   .grid .sg{width:80px;min-width:80px;max-width:80px;padding:4px 4px}
-  #gridWrap.edit .grid .s2{width:116px;min-width:116px;max-width:116px}
-  .grid .mv{padding:8px 4px}
+  #gridWrap.edit .grid .s2{width:148px;min-width:148px;max-width:148px}
+  .grid .mv{flex-basis:38px;min-height:40px;font-size:20px}
   .grid td.s1 select{padding:4px 0;font-size:12px}
   .grid .del{padding:2px 3px}
   td input.num{min-width:70px;padding:5px 2px}
@@ -910,7 +912,7 @@ function vr(card,a,b){
   return`<span class="vr ${good?"b":"r"}" title="계획 ${N(b)}원 대비 ${up?"+":"−"}${N(Math.abs(d))}원 ${up?"상승":"하락"}">(${up?"▲":"▼"}${p||"<1"}%)</span>`;
 }
 let EDIT=false;
-function gridHint(hidden){$("gHint").textContent=EDIT?"(편집 중 — ≡를 끌면 같은 구분 안에서 순서 변경 · 다 고친 뒤 💾 저장을 눌러야 엑셀에 반영됩니다)":
+function gridHint(hidden){$("gHint").textContent=EDIT?"(편집 중 — 줄을 위아래로 끌면 순서 변경(휴대폰은 ≡를 끌거나 항목명을 길게 누르기) · 다 고친 뒤 💾 저장을 눌러야 엑셀에 반영됩니다)":
   `(보기 모드${hidden?` — 이 기간에 금액이 없는 항목 ${hidden}개 숨김`:""} · ✎ 편집을 누르면 모든 항목이 보이고 고칠 수 있습니다)`}
 function renderGrid(){
   const ms=range(M.gs,M.ge),cur=nowYM();
@@ -1006,27 +1008,55 @@ function moveItem(i,to){ // i: M.items 번호, to: 같은 구분 안에서의 �
   to=Math.max(0,Math.min(slots.length-1,to));if(to===from)return i;
   const a=slots.map(j=>M.items[j]);a.splice(to,0,a.splice(from,1)[0]);slots.forEach((j,k)=>M.items[j]=a[k]);
   const w=$("gridWrap"),x=w.scrollLeft,y=w.scrollTop;renderGrid();w.scrollLeft=x;w.scrollTop=y;touch();return slots[to]}
-let DR=null;
-function dragMark(){ // 손가락·마우스 높이에 맞는 놓을 위치 표시
-  const{rows,from,y}=DR;let pos=rows.length;
-  for(let k=0;k<rows.length;k++){const b=rows[k].getBoundingClientRect();if(y<b.top+b.height/2){pos=k;break}}
-  DR.to=pos>from?pos-1:pos;
-  rows.forEach((r,k)=>{r.classList.toggle("dropb",DR.to!==from&&k===pos);r.classList.toggle("dropa",DR.to!==from&&pos===rows.length&&k===rows.length-1)})}
-function dragScroll(){if(!DR)return;const w=$("gridWrap"),b=w.getBoundingClientRect(),t=Math.max(b.top,0)+60,e=Math.min(b.bottom,innerHeight)-40;
-  const d=DR.y<t?-8:DR.y>e?8:0;if(d&&DR.moved){w.scrollTop+=d;dragMark()}
+/* 잡는 법: ≡ 손잡이는 바로, 마우스는 줄 아무 곳이나 위아래로 끌기, 터치는 항목명을 길게 누르기 */
+let DR=null,PD=null; // DR: 끄는 중, PD: 눌렀지만 아직 끌기 전
+const PRESS_MS=280;
+function dragCells(r){return r.querySelectorAll("td:not(.sg):not(.s1)")}
+function dragShift(r,px){dragCells(r).forEach(td=>td.style.transform=px?`translateY(${px}px)`:"")}
+function dragMark(){ // 원래 자리는 움직이지 않는 구분 칸(.s1)으로 계산
+  const{rows,from}=DR,R=rows.map(r=>r.querySelector(".s1").getBoundingClientRect()),z=R[from].height/rows[from].querySelector(".s1").offsetHeight||1;
+  const h=R[from].height,top=Math.max(R[0].top,Math.min(R[R.length-1].bottom-h,DR.y-DR.grab)),bot=top+h;
+  let to=from; // 옆 줄을 절반만 넘어도 자리가 바뀜
+  for(let k=from-1;k>=0&&top<R[k].top+R[k].height/2;k--)to=k;
+  for(let k=from+1;k<R.length&&bot>R[k].top+R[k].height/2;k++)to=k;
+  DR.to=to;
+  rows.forEach((r,k)=>dragShift(r,k===from?(top-R[from].top)/z:k>from&&k<=to?-h/z:k<from&&k>=to?h/z:0))}
+function dragScroll(){if(!DR)return;const w=$("gridWrap"),b=w.getBoundingClientRect(),t=Math.max(b.top,0)+80,e=Math.min(b.bottom,innerHeight)-60;
+  const over=DR.y<t?DR.y-t:DR.y>e?DR.y-e:0; // 가장자리에 가까울수록 빨리 넘어감
+  if(over&&DR.moved){w.scrollTop+=Math.sign(over)*Math.min(14,2+Math.abs(over)/5);dragMark()}
   DR.raf=requestAnimationFrame(dragScroll)}
-function dragEnd(drop){if(!DR)return;const d=DR;DR=null;cancelAnimationFrame(d.raf);
-  $("grid").classList.remove("moving");d.rows.forEach(r=>r.classList.remove("drag","dropb","dropa"));
-  if(drop&&d.moved&&d.to!==d.from)moveItem(d.i,d.to)}
-$("grid").addEventListener("pointerdown",e=>{const h=e.target.closest("[data-mv]");if(!h||e.button||DR)return;e.preventDefault();
-  const i=+h.dataset.mv,kind=M.items[i].kind,rows=[...document.querySelectorAll("#grid tr[data-row]")].filter(r=>M.items[+r.dataset.row].kind===kind);
-  const from=rows.findIndex(r=>+r.dataset.row===i);
-  DR={i,rows,from,to:from,y:e.clientY,y0:e.clientY,moved:false,id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(x){}
-  rows[from].classList.add("drag");$("grid").classList.add("moving");DR.raf=requestAnimationFrame(dragScroll)});
-$("grid").addEventListener("pointermove",e=>{if(!DR||e.pointerId!==DR.id)return;DR.y=e.clientY;if(Math.abs(DR.y-DR.y0)>4)DR.moved=true;if(DR.moved)dragMark()});
-$("grid").addEventListener("pointerup",e=>{if(DR&&e.pointerId===DR.id)dragEnd(true)});
-$("grid").addEventListener("pointercancel",e=>{if(DR&&e.pointerId===DR.id)dragEnd(false)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DR)dragEnd(false)});
+function dragStart(p){PD=null;clearTimeout(p.timer);if(!EDIT||!M.items[p.i])return;
+  const kind=M.items[p.i].kind,rows=[...document.querySelectorAll("#grid tr[data-row]")].filter(r=>M.items[+r.dataset.row].kind===kind),from=rows.findIndex(r=>+r.dataset.row===p.i);
+  if(from<0||rows.length<2)return;
+  if(document.activeElement&&$("grid").contains(document.activeElement))document.activeElement.blur();
+  const sel=getSelection();if(sel)sel.removeAllRanges();
+  DR={i:p.i,rows,from,to:from,y:p.y,y0:p.y,grab:p.y-rows[from].querySelector(".s1").getBoundingClientRect().top,moved:false,id:p.id};
+  try{$("gridWrap").setPointerCapture(p.id)}catch(x){}
+  rows[from].classList.add("drag");$("grid").classList.add("moving");
+  if(p.touch&&navigator.vibrate)try{navigator.vibrate(15)}catch(x){}
+  DR.raf=requestAnimationFrame(dragScroll)}
+function dragEnd(drop){if(PD){clearTimeout(PD.timer);PD=null}if(!DR)return;const d=DR;DR=null;cancelAnimationFrame(d.raf);
+  $("grid").classList.remove("moving");d.rows.forEach(r=>{r.classList.remove("drag");dragShift(r,0)});
+  if(drop&&d.moved&&d.to!==d.from){const ni=moveItem(d.i,d.to),tr=document.querySelector(`#grid tr[data-row="${ni}"]`);if(tr)tr.classList.add("newrow")}}
+$("gridWrap").addEventListener("pointerdown",e=>{if(!EDIT||e.button||DR||PD||!e.isPrimary)return;
+  const tr=e.target.closest("tr[data-row]");if(!tr)return;const touch=e.pointerType!=="mouse",h=e.target.closest("[data-mv]");
+  const p={i:+tr.dataset.row,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,touch};
+  if(h){e.preventDefault();dragStart(p);return}
+  // 고치는 중인 칸·구분 선택·삭제 버튼에서는 끌기를 시작하지 않음
+  if(e.target.closest("select,.del,.sg")||e.target===document.activeElement)return;
+  if(touch){if(!e.target.closest(".s2"))return;p.timer=setTimeout(()=>{if(PD===p)dragStart(p)},PRESS_MS)}
+  PD=p});
+$("gridWrap").addEventListener("pointermove",e=>{
+  if(PD&&e.pointerId===PD.id){PD.y=e.clientY;const dx=Math.abs(e.clientX-PD.x0),dy=Math.abs(e.clientY-PD.y0);
+    if(PD.touch){if(dx>8||dy>8){clearTimeout(PD.timer);PD=null}} // 길게 누르기 전에 움직이면 화면 넘기기
+    else if(dy>6&&dy>dx){const p=PD;p.y=p.y0;dragStart(p)}
+    else if(dx>12)PD=null} // 옆으로 끌면 글자 선택
+  if(!DR||e.pointerId!==DR.id)return;DR.y=e.clientY;if(Math.abs(DR.y-DR.y0)>4)DR.moved=true;if(DR.moved)dragMark()});
+document.addEventListener("pointerup",e=>{if(PD&&e.pointerId===PD.id||DR&&e.pointerId===DR.id)dragEnd(true)});
+document.addEventListener("pointercancel",e=>{if(PD&&e.pointerId===PD.id||DR&&e.pointerId===DR.id)dragEnd(false)});
+// 끄는 동안에는 화면이 같이 넘어가거나 길게 누르기 메뉴가 뜨지 않게 함
+$("gridWrap").addEventListener("touchmove",e=>{if(DR&&e.cancelable)e.preventDefault()},{passive:false});
+$("gridWrap").addEventListener("contextmenu",e=>{if(DR||PD&&PD.touch)e.preventDefault()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DR)dragEnd(false)});
 $("grid").addEventListener("keydown",e=>{const h=e.target.closest("[data-mv]");if(!h||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();
   const i=+h.dataset.mv,pos=M.items.filter((x,j)=>j<i&&x.kind===M.items[i].kind).length,ni=moveItem(i,pos+(e.key==="ArrowUp"?-1:1));
   const nh=document.querySelector(`#grid [data-mv="${ni}"]`);if(nh)nh.focus()});
