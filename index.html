@@ -958,10 +958,10 @@ $("editBtn").onclick=()=>{if(EDIT&&document.activeElement&&$("grid").contains(do
   $("showDesc").checked=v===null?!matchMedia("(max-width:640px)").matches:v==="1";
   $("showDesc").onchange=()=>{try{localStorage.setItem("chad-desc",$("showDesc").checked?"1":"0")}catch(e){}
     $("grid").classList.toggle("nodesc",!$("showDesc").checked)};
-  // 월 예산 계획액 열: 처음엔 숨김, 체크하면 보임 (기기별로 기억)
-  let b=null;try{b=localStorage.getItem("chad-bud")}catch(e){}
-  $("showBud").checked=b==="1";
-  $("showBud").onchange=()=>{try{localStorage.setItem("chad-bud",$("showBud").checked?"1":"0")}catch(e){}
+  // 월 예산 계획액 열: 화면을 열 때마다 항상 숨김으로 시작 (마지막 선택을 기억하지 않음)
+  try{localStorage.removeItem("chad-bud")}catch(e){}
+  $("showBud").checked=false;
+  $("showBud").onchange=()=>{
     $("grid").classList.toggle("nobud",!$("showBud").checked)};
   // 구분 합계 열: 처음엔 보임
   let gq=null;try{gq=localStorage.getItem("chad-grp")}catch(e){}
