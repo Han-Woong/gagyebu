@@ -184,6 +184,18 @@ button:disabled{opacity:.45;cursor:default}
 #gsFields.off{display:none}
 .cfgbox .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
 .cfgbox .fld input{width:100%;font-size:13px}
+/* 항목 추가 팝업 */
+#addDlg{z-index:90}
+#addDlg .fld select{width:100%;font-size:13px}
+#addDlg .fld .cap b{color:var(--bad);font-weight:700}
+#addDlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#addDlg .two .fld{min-width:0}
+#addDlg input.amt{text-align:right;font-variant-numeric:tabular-nums}
+#addDlg .bad{border-color:var(--bad)}
+#addDlg .er{color:var(--bad);min-height:1.3em;line-height:1.3}
+#addDlg .dlgbtns{margin-top:4px}
+.grid tr.newrow td{animation:newrow 2.4s ease-out}
+@keyframes newrow{0%,40%{box-shadow:inset 0 0 0 100px color-mix(in srgb,var(--pri) 22%,transparent)}100%{box-shadow:inset 0 0 0 100px transparent}}
 .cfgbox .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .cfgbox .row input{flex:1;min-width:0}
 .gsmsg{font-size:12px;min-height:1.4em}
@@ -390,6 +402,19 @@ details.cm[open] summary::after{content:"접기 ▴"}
     </div>
     <div class="dlgbtns"><button id="cfgNo">취소</button><button class="pri" id="cfgOk">적용</button></div>
   </div></div>
+  <div class="dlg" id="addDlg" role="dialog" aria-modal="true" aria-labelledby="addTitle"><form class="dlgbox cfgbox" id="addForm" novalidate autocomplete="off">
+    <h3 id="addTitle">항목 추가</h3>
+    <label class="fld"><span class="cap">구분 <b>*</b></span><select id="aKind"></select><span class="er" id="aKindE"></span></label>
+    <label class="fld"><span class="cap">항목명 <b>*</b></span><input type="text" id="aName" placeholder="예: 통신비"><span class="er" id="aNameE"></span></label>
+    <label class="fld"><span class="cap">항목설명 <b>*</b></span><input type="text" id="aDesc" placeholder="예: 휴대폰 요금"><span class="er" id="aDescE"></span></label>
+    <div class="two">
+      <label class="fld"><span class="cap">월 선택 <b>*</b></span><input type="month" id="aYm"><span class="er" id="aYmE"></span></label>
+      <label class="fld"><span class="cap"><span id="aAmtL">선택한 월</span> 금액 <b>*</b></span><input type="text" class="amt" id="aAmt" inputmode="numeric" placeholder="0"><span class="er" id="aAmtE"></span></label>
+    </div>
+    <label class="fld"><span class="cap">월 예산 계획액 (선택)</span><input type="text" class="amt" id="aBud" inputmode="numeric" placeholder="비워 두면 0"></label>
+    <div class="lb">추가한 뒤 💾 저장을 눌러야 파일에 반영됩니다.</div>
+    <div class="dlgbtns"><button type="button" id="addNo">취소</button><button type="submit" class="pri" id="addOk">추가</button></div>
+  </form></div>
   <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgMsg"><div class="dlgbox"><div id="dlgMsg"></div><div class="dlgbtns"><button id="dlgNo">아니오</button><button class="pri" id="dlgYes">예</button></div></div></div>
 </div>
 
@@ -953,8 +978,37 @@ $("grid").addEventListener("focusout",e=>{const t=e.target;if(t.classList.contai
 $("grid").addEventListener("focusin",e=>{const t=e.target;if(t.classList.contains("num")&&parseNum(t.value)===0)t.select()});
 $("addItem").onclick=()=>{if(!M)return;
   if(!M.cats.length){alert("먼저 카테고리 관리에서 구분을 추가하세요.");return}
-  const kind=M.cats[M.cats.length-1].kind;M.items.push({kind,name:"",desc:"",budget:0,vals:{}});renderGrid();touch();
-  const inp=document.querySelector(`#grid input[data-n="${M.items.length-1}"]`);if(inp){inp.focus();inp.scrollIntoView({block:"center"})}};
+  openAdd()};
+/* 항목 추가 팝업: 월 예산 계획액만 선택 입력, 나머지는 필수 */
+const ADD_REQ=[["aKind",v=>M.cats.some(c=>c.kind===v),"구분을 선택하세요"],["aName",v=>!!clean(v),"항목명을 입력하세요"],["aDesc",v=>!!clean(v),"항목설명을 입력하세요"],
+  ["aYm",isYM,"월을 선택하세요"],["aAmt",v=>parseNum(v)!==0,"금액을 입력하세요"]];
+function addCheck(id){const[,ok,msg]=ADD_REQ.find(r=>r[0]===id),good=ok($(id).value);
+  $(id).classList.toggle("bad",!good);$(id).setAttribute("aria-invalid",String(!good));$(id+"E").textContent=good?"":msg;return good}
+function addMonthLabel(){const v=$("aYm").value;$("aAmtL").textContent=isYM(v)?lab(v):"선택한 월"}
+function openAdd(){
+  $("aKind").innerHTML=`<option value="">선택하세요</option>`+CARDS.map(g=>{const cs=M.cats.filter(c=>c.card===g);
+    return cs.length?`<optgroup label="${CARD_LABEL[g]}">${cs.map(c=>`<option value="${esc(c.kind)}">${esc(c.kind)}</option>`).join("")}</optgroup>`:""}).join("");
+  ["aName","aDesc","aAmt","aBud"].forEach(id=>$(id).value="");
+  const n=nowYM();$("aYm").value=n>=M.gs&&n<=M.ge?n:M.gs;addMonthLabel(); // 기본: 이번 달(표시 기간 밖이면 표시 기간의 첫 달)
+  ADD_REQ.forEach(([id])=>{$(id).classList.remove("bad");$(id).removeAttribute("aria-invalid");$(id+"E").textContent=""});
+  $("addDlg").classList.add("show");$("aKind").focus()}
+function closeAdd(){$("addDlg").classList.remove("show");$("addItem").focus()}
+$("addNo").onclick=closeAdd;
+$("addDlg").addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing)closeAdd()});
+$("aYm").addEventListener("change",addMonthLabel);
+// 오류가 표시된 칸은 고치는 즉시 다시 확인
+ADD_REQ.forEach(([id])=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{if($(id).classList.contains("bad"))addCheck(id)})));
+["aAmt","aBud"].forEach(id=>$(id).addEventListener("blur",()=>{const t=$(id);if(clean(t.value))t.value=N(parseNum(t.value))}));
+$("addForm").addEventListener("submit",e=>{e.preventDefault();if(!M)return;
+  const bad=ADD_REQ.filter(([id])=>!addCheck(id));if(bad.length){$(bad[0][0]).focus();return}
+  const ym=$("aYm").value;
+  M.items.push({kind:$("aKind").value,name:clean($("aName").value),desc:clean($("aDesc").value),budget:parseNum($("aBud").value),vals:{[ym]:parseNum($("aAmt").value)}});
+  // 고른 월이 표시 기간 밖이면 보이도록 기간을 넓힘(1년이 넘으면 그 달만 표시)
+  if(ym<M.gs||ym>M.ge){let s=ym<M.gs?ym:M.gs,en=ym>M.ge?ym:M.ge;if(range(s,en).length>12)s=en=ym;
+    M.gs=s;M.ge=en;GR={s,e:en};$("gs").value=s;$("ge").value=en;markGNow()}
+  closeAdd();renderAll();touch();
+  const inp=document.querySelector(`#grid input[data-n="${M.items.length-1}"]`),tr=inp&&inp.closest("tr");
+  if(tr){tr.classList.add("newrow");tr.scrollIntoView({block:"center"})}});
 
 /* ---------- 카테고리 관리 ---------- */
 function renderCats(){
