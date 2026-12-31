@@ -232,6 +232,18 @@ details.cm[open] summary::after{content:"접기 ▴"}
 .cmt td{text-align:left;padding:2px 6px}
 .cmt td.c{text-align:center;color:var(--mut)}
 .cmt td select{min-width:100px}
+.cmt .tg{border:0;background:transparent;color:var(--pri);font:inherit;padding:4px 6px;white-space:nowrap}
+.cmt tr.ci td{padding:6px 8px 10px 24px;background:var(--bg);white-space:normal}
+.cmt .ir{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(90px,1.5fr) 110px 28px;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:2px 0}
+.cmt .ir.hd{font-size:11px;color:var(--mut)}.cmt .ir.hd span{padding:0 4px}.cmt .ir.hd .n{text-align:right}
+.cmt .ir input.num{min-width:0}
+.cmt .ir .del{border:0;background:transparent;color:var(--mut);padding:4px;font-size:15px;line-height:1}.cmt .ir .del:hover{color:var(--bad)}
+.cmt .none{color:var(--mut);font-size:12px;padding:4px}
+.cmt .ia{margin-top:8px}
+.cmt .ir.newrow{animation:newrow 2.4s ease-out}
+/* 카테고리에서 여는 항목 추가: 월·금액은 묻지 않음 */
+#addDlg .dopt{display:none}#addDlg.cat .dopt{display:inline}
+#addDlg.cat .dreq,#addDlg.cat .two{display:none}
 .note{color:var(--mut);font-size:12px;margin-top:8px;line-height:1.7}
 .note code{background:var(--bg);padding:1px 5px;border-radius:4px}
 .loading{padding:40px;text-align:center;color:var(--mut)}
@@ -306,6 +318,9 @@ details.cm[open] summary::after{content:"접기 ▴"}
   .sumt td:first-child,.sumt th:first-child{width:76px;max-width:76px}
   .cmt td{padding:2px 3px}
   .cmt td select{min-width:80px}
+  .cmt tr.ci td{padding:4px 4px 8px 8px}
+  .cmt .ir{grid-template-columns:minmax(80px,1fr) minmax(70px,1fr) 78px 26px;gap:2px}
+  .cmt input[data-ck]{min-width:80px}
   .note{font-size:11px}
 }
 </style>
@@ -392,17 +407,17 @@ details.cm[open] summary::after{content:"접기 ▴"}
     <details class="cm" id="cmBox">
       <summary>카테고리 관리</summary>
       <div class="note">
-        <b>카드</b>는 종합 현황의 큰 카드(수입 / 저축투자 / 지출), <b>구분</b>은 월별 상세 표에서 고르는 값, <b>세부항목</b>은 카드 안에 보이는 항목입니다.<br>
-        같은 구분을 여러 줄에 써서 세부항목을 나눌 수도 있고, 같은 세부항목에 여러 구분을 묶을 수도 있습니다. 이름을 바꾸면 그 줄을 쓰는 입력 항목도 함께 바뀝니다.
+        <b>카드</b>는 종합 현황의 큰 카드(수입 / 저축투자 / 지출), <b>구분</b>은 카드 안에 보이는 이름이자 월별 상세에서 고르는 값입니다.<br>
+        <b>항목 N개</b>를 누르면 그 구분의 항목을 보고 추가·편집할 수 있습니다. 월별 상세와 같은 항목이라 한쪽에서 고치면 다른 쪽에도 바로 반영됩니다. 월별 금액은 월별 상세에서 입력합니다.
       </div>
       <div class="cmwrap"><table class="cmt" id="cmt"></table></div>
-      <div class="rowacts"><button class="sm" id="addCat">+ 카테고리 추가</button><button class="sm save" id="saveBtn2" disabled>💾 저장</button></div>
+      <div class="rowacts"><button class="sm" id="addCat">+ 카테고리 추가</button><button class="sm" id="catAll">모두 펼치기</button><button class="sm save" id="saveBtn2" disabled>💾 저장</button></div>
     </details>
   </section>
 
   <div class="note">
     <b>차드햇반하우스 실행.bat</b>으로 열면 같은 폴더의 <code>차드햇반하우스_v01.xlsx</code>를 처음에 자동으로 불러옵니다. 화면에서 고친 내용은 <b>💾 저장</b>을 눌러 ‘예’를 골라야 엑셀 파일에 반영됩니다. 저장할 때 하루 한 번 <code>백업\차드햇반하우스_v01_YYYYMMDD.xlsx</code>로 백업본도 남깁니다.<br>
-    엑셀 시트: <code>카테고리</code>(카드·구분·세부항목 정의), <code>입력</code>(구분·세부항목·항목명·항목설명·월예산·월별 실적, 월은 <code>2026-11</code> 형식 열), <code>설정</code>, <code>사용법</code>.<br>
+    엑셀 시트: <code>카테고리</code>(카드·구분 정의), <code>입력</code>(카드·구분·항목명·항목설명·월예산·월별 실적, 월은 <code>2026-11</code> 형식 열), <code>설정</code>, <code>사용법</code>.<br>
     엑셀에서 고치고 저장한 뒤 이 화면으로 돌아오면 자동으로 반영됩니다(화면에 저장 안 한 변경이 있으면 제외). <b>엑셀에서 파일을 열어 둔 동안에는 화면에서 저장되지 않으니</b> 저장할 땐 엑셀을 닫아 주세요.
     화면에서 저장하면 파일이 다시 쓰여 엑셀에서 넣은 서식·수식은 값만 남습니다.<br>
     <b>구글 시트</b>로 쓰려면 오른쪽 위 <b>⚙</b>에서 바꿉니다(비공개 시트 + 비밀키, 설정 방법은 <code>구글시트_연결방법.txt</code>).
@@ -424,7 +439,7 @@ details.cm[open] summary::after{content:"접기 ▴"}
     <h3 id="addTitle">항목 추가</h3>
     <label class="fld"><span class="cap">구분 <b>*</b></span><select id="aKind"></select><span class="er" id="aKindE"></span></label>
     <label class="fld"><span class="cap">항목명 <b>*</b></span><input type="text" id="aName" placeholder="예: 통신비"><span class="er" id="aNameE"></span></label>
-    <label class="fld"><span class="cap">항목설명 <b>*</b></span><input type="text" id="aDesc" placeholder="예: 휴대폰 요금"><span class="er" id="aDescE"></span></label>
+    <label class="fld"><span class="cap">항목설명 <b class="dreq">*</b><span class="dopt">(선택)</span></span><input type="text" id="aDesc" placeholder="예: 휴대폰 요금"><span class="er" id="aDescE"></span></label>
     <div class="two">
       <label class="fld"><span class="cap">월 선택 <b>*</b></span><input type="month" id="aYm"><span class="er" id="aYmE"></span></label>
       <label class="fld"><span class="cap"><span id="aAmtL">선택한 월</span> 금액 <b>*</b></span><input type="text" class="amt" id="aAmt" inputmode="numeric" placeholder="0"><span class="er" id="aAmtE"></span></label>
@@ -436,9 +451,8 @@ details.cm[open] summary::after{content:"접기 ▴"}
   <div class="dlg" id="catDlg" role="dialog" aria-modal="true" aria-labelledby="catTitle"><form class="dlgbox cfgbox" id="catForm" novalidate autocomplete="off">
     <h3 id="catTitle">카테고리 추가</h3>
     <label class="fld"><span class="cap">카드 <b>*</b></span><select id="cCard"></select><span class="er" id="cCardE"></span></label>
-    <label class="fld"><span class="cap">구분 <b>*</b></span><input type="text" id="cKind" list="cKinds" placeholder="예: 변동비 (이미 있는 구분도 가능)"><span class="er" id="cKindE"></span></label>
-    <datalist id="cKinds"></datalist>
-    <label class="fld"><span class="cap">세부항목 <b>*</b></span><input type="text" id="cSub" placeholder="예: 생활비"><span class="er" id="cSubE"></span></label>
+    <label class="fld"><span class="cap">구분 <b>*</b></span><input type="text" id="cKind" placeholder="예: 변동비"><span class="er" id="cKindE"></span></label>
+
     <div class="lb">추가한 뒤 💾 저장을 눌러야 파일에 반영됩니다.</div>
     <div class="dlgbtns"><button type="button" id="catNo">취소</button><button type="submit" class="pri" id="catOk">추가</button></div>
   </form></div>
@@ -479,14 +493,14 @@ const clean=s=>String(s??"").trim();
 const normCard=s=>{const t=clean(s).replace(/[\s·.,/]/g,"");return t==="저축투자"?"저축투자":t};
 
 /* ---------- 데이터 모델 (화면은 이것만 보고 그림, 이것은 엑셀에서만 채워짐) ---------- */
-// M = {cats:[{card,sub,kind}], items:[{kind,sub,name,desc,budget,vals:{ "YYYY-MM": 금액 }}], gs, ge}
-// 구분(kind)은 여러 카테고리 줄에서 중복될 수 있어, 항목은 구분+세부항목(sub)으로 카테고리 줄을 찾음
+// M = {cats:[{card,kind}], items:[{card,kind,name,desc,budget,vals:{ "YYYY-MM": 금액 }}], gs, ge}
+// 구분(kind)은 다른 카드끼리는 같은 이름을 쓸 수 있어, 항목은 카드+구분으로 카테고리를 찾음
 let M=null;
 function defaultModel(){const n=nowYM();
-  return{cats:DEFAULT_CATS.map(c=>({...c})),items:SEED.map(([kind,name,budget])=>({kind,sub:(DEFAULT_CATS.find(c=>c.kind===kind)||{sub:""}).sub,name,desc:"",budget,vals:{}})),gs:addM(n,-2),ge:addM(n,2)}}
-const catOf=it=>M.cats.find(c=>c.kind===it.kind&&c.sub===it.sub);
+  return{cats:DEFAULT_CATS.map(({card,kind})=>({card,kind})),items:SEED.map(([kind,name,budget])=>({card:(DEFAULT_CATS.find(c=>c.kind===kind)||{card:""}).card,kind,name,desc:"",budget,vals:{}})),gs:addM(n,-2),ge:addM(n,2)}}
+const catOf=it=>M.cats.find(c=>c.kind===it.kind&&c.card===it.card);
 const isDupKind=kind=>M.cats.filter(c=>c.kind===kind).length>1;
-const kindLabel=c=>c.kind+(isDupKind(c.kind)?" · "+c.sub:""); // 중복된 구분은 세부항목까지 표시
+const kindLabel=c=>c.kind+(isDupKind(c.kind)?" · "+CARD_LABEL[c.card]:""); // 다른 카드에 같은 이름이 있으면 카드까지 표시
 const grpOf=it=>{const c=catOf(it);return(c?c.card:"x")+"|"+it.kind}; // 표에서 한 묶음: 같은 카드의 같은 구분
 const kindOrder=it=>{const c=catOf(it);return c?M.cats.findIndex(x=>x.card===c.card&&x.kind===c.kind):9999};
 const sortedItems=()=>M.items.map((it,i)=>({it,i,o:kindOrder(it)})).sort((a,b)=>a.o-b.o||a.i-b.i);
@@ -507,27 +521,29 @@ function parseSheets(get){
   if(!inp)throw new Error("'입력' 시트가 없습니다. 이 앱에서 만든 엑셀 파일인지 확인하세요.");
   const warn=[];
   // 카테고리
-  let cats=[];const cr=get("카테고리");
+  let cats=[];const raw=[],cr=get("카테고리"); // raw: 예전 파일의 세부항목으로 카드를 찾을 때만 사용
   if(cr){const h=cr[0].map(clean),ci=h.indexOf("카드"),si=h.indexOf("세부항목"),ki=h.indexOf("구분");
-    if(ci<0||si<0||ki<0)throw new Error("'카테고리' 시트 첫 줄에 카드 / 세부항목 / 구분 제목이 필요합니다.");
-    cr.slice(1).forEach((r,n)=>{const kind=clean(r[ki]);if(!kind)return;const card=normCard(r[ci]),sub=clean(r[si])||kind;
+    if(ci<0||ki<0)throw new Error("'카테고리' 시트 첫 줄에 카드 / 구분 제목이 필요합니다.");
+    cr.slice(1).forEach((r,n)=>{const kind=clean(r[ki]);if(!kind)return;const card=normCard(r[ci]);
       if(!CARDS.includes(card)){warn.push(`카테고리 ${n+2}행: 카드 '${clean(r[ci])}'는 수입/저축투자/지출 중 하나여야 합니다`);return}
-      if(cats.some(c=>c.kind===kind&&c.sub===sub)){warn.push(`카테고리 ${n+2}행: 구분 '${kind}' / 세부항목 '${sub}' 조합 중복`);return}
-      cats.push({card,sub,kind})});
+      raw.push({card,kind,sub:si<0?"":clean(r[si])||kind});
+      if(cats.some(c=>c.kind===kind&&c.card===card)){warn.push(`카테고리 ${n+2}행: '${CARD_LABEL[card]} / ${kind}'가 중복되어 하나로 합쳤습니다`);return}
+      cats.push({card,kind})});
   }
-  if(!cats.length)cats=DEFAULT_CATS.map(c=>({...c}));
+  if(!cats.length)cats=DEFAULT_CATS.map(({card,kind})=>({card,kind}));
   // 입력
-  const h=inp[0]||[],H=h.map(clean),ki=H.indexOf("구분"),ni=H.indexOf("항목명"),bi=H.indexOf("월예산"),di=H.indexOf("항목설명"),ui=H.indexOf("세부항목");
+  const h=inp[0]||[],H=h.map(clean),ki=H.indexOf("구분"),ni=H.indexOf("항목명"),bi=H.indexOf("월예산"),di=H.indexOf("항목설명"),ui=H.indexOf("세부항목"),ai=H.indexOf("카드");
   if(ki<0||ni<0)throw new Error("'입력' 시트 첫 줄에 구분 / 항목명 / 월예산 제목이 필요합니다.");
-  const mcols=[];h.forEach((x,j)=>{if(j===ki||j===ni||j===bi||j===di||j===ui)return;const ym=headerToYM(x);if(ym)mcols.push([j,ym])});
+  const mcols=[];h.forEach((x,j)=>{if(j===ki||j===ni||j===bi||j===di||j===ui||j===ai)return;const ym=headerToYM(x);if(ym)mcols.push([j,ym])});
   const items=[];
   inp.slice(1).forEach((r,n)=>{const kind=clean(r[ki]),name=clean(r[ni]);if(!kind&&!name)return;
     const vals={};mcols.forEach(([j,ym])=>{const v=parseNum(r[j]);if(v)vals[ym]=(vals[ym]||0)+v});
     if(kind&&!cats.some(c=>c.kind===kind))warn.push(`입력 ${n+2}행: 구분 '${kind}'가 카테고리에 없어 합계에서 빠집니다`);
-    // 세부항목이 비었거나 카테고리에 없으면 그 구분의 첫 번째 세부항목으로 봄 (세부항목 열이 없던 예전 파일 포함)
-    let sub=ui<0?"":clean(r[ui]);const same=cats.filter(c=>c.kind===kind);
-    if(same.length&&!same.some(c=>c.sub===sub)){if(same.length>1)warn.push(`입력 ${n+2}행: 구분 '${kind}'의 세부항목이 ${sub?`'${sub}'(카테고리에 없음)`:"비어 있어"} '${same[0].sub}'(으)로 봅니다`);sub=same[0].sub}
-    items.push({kind,sub,name,desc:di<0?"":clean(r[di]),budget:bi<0?0:parseNum(r[bi]),vals})});
+    // 카드가 비었거나 맞지 않으면(카드 열이 없던 예전 파일 포함) 그 구분이 있는 첫 번째 카드로 봄
+    let card=ai<0?"":normCard(r[ai]);const same=cats.filter(c=>c.kind===kind);
+    if(same.length&&!same.some(c=>c.card===card)){const o=ui<0?null:raw.find(c=>c.kind===kind&&c.sub===clean(r[ui]));
+      card=(o||same[0]).card;if(!o&&same.length>1)warn.push(`입력 ${n+2}행: 구분 '${kind}'의 카드를 알 수 없어 '${CARD_LABEL[card]}'(으)로 봅니다`)}
+    items.push({card,kind,name,desc:di<0?"":clean(r[di]),budget:bi<0?0:parseNum(r[bi]),vals})});
   // 설정
   const n=nowYM();let gs=addM(n,-5),ge=addM(n,4);const sr=get("설정");
   if(sr)sr.forEach(r=>{const k=clean(r[0]),v=headerToYM(r[1]);if(!v)return;if(k==="입력시작월")gs=v;if(k==="입력종료월")ge=v});
@@ -540,8 +556,8 @@ function buildWorkbook(){
   // 사용법
   const guide=[["부부 돈관리 엑셀 데이터 파일"],[""],
     ["시트","설명"],
-    ["카테고리","카드(수입 / 저축투자 / 지출 중 하나), 구분(입력 시트에서 쓰는 이름), 세부항목(카드 안에 보이는 이름)을 한 줄씩 정의합니다. 같은 구분을 여러 줄에 써서 세부항목을 나누거나, 같은 세부항목에 여러 구분을 묶을 수 있습니다."],
-    ["입력","한 줄이 한 항목입니다. 구분과 세부항목은 카테고리 시트와 똑같이 적고, 항목설명(선택), 월예산과 월별 실적(원)을 입력합니다. 월 열 제목은 2026-11 형식입니다. 열을 추가하면 새 달이 생기고, 줄을 추가/삭제하면 항목이 늘거나 줄어듭니다."],
+    ["카테고리","카드(수입 / 저축투자 / 지출 중 하나)와 구분(카드 안에 보이는 이름)을 한 줄씩 정의합니다. 같은 구분 이름은 다른 카드끼리만 쓸 수 있습니다."],
+    ["입력","한 줄이 한 항목입니다. 카드와 구분은 카테고리 시트와 똑같이 적고, 항목설명(선택), 월예산과 월별 실적(원)을 입력합니다. 월 열 제목은 2026-11 형식입니다. 열을 추가하면 새 달이 생기고, 줄을 추가/삭제하면 항목이 늘거나 줄어듭니다."],
     ["설정","월별 입력 화면에 보일 기간(입력시작월, 입력종료월)."],[""],
     ["주의","화면에서 저장하면 파일 전체를 다시 씁니다. 엑셀에서 넣은 서식·수식은 값만 남습니다."],
     ["주의","화면에서 입력할 때는 엑셀에서 이 파일을 닫아 주세요(열려 있으면 저장 안 됨)."]];
@@ -549,7 +565,7 @@ function buildWorkbook(){
   const S=buildSheets(),rows=S["입력"],months=rows[0].length-5;
   // 카테고리
   const c=XLSX.utils.aoa_to_sheet(S["카테고리"]);
-  c["!cols"]=[{wch:12},{wch:14},{wch:14}];XLSX.utils.book_append_sheet(wb,c,"카테고리");
+  c["!cols"]=[{wch:12},{wch:14}];XLSX.utils.book_append_sheet(wb,c,"카테고리");
   // 입력
   const w=XLSX.utils.aoa_to_sheet(rows);fmt(w);
   w["!cols"]=[{wch:12},{wch:14},{wch:16},{wch:28},{wch:13},...Array(months).fill(0).map(()=>({wch:12}))];
@@ -565,9 +581,9 @@ function buildSheets(){
   // 입력: 데이터가 있는 모든 달 + 표시 기간
   const ms=new Set(range(M.gs,M.ge));M.items.forEach(it=>Object.keys(it.vals).forEach(m=>ms.add(m)));
   const months=[...ms].sort();
-  const rows=[["구분","세부항목","항목명","항목설명","월예산",...months]];
-  sortedItems().forEach(({it})=>rows.push([it.kind,it.sub||"",it.name,it.desc||"",it.budget||0,...months.map(m=>it.vals[m]?it.vals[m]:"")]));
-  return{"카테고리":[["카드","구분","세부항목"],...M.cats.map(x=>[x.card,x.kind,x.sub])],"입력":rows,
+  const rows=[["카드","구분","항목명","항목설명","월예산",...months]];
+  sortedItems().forEach(({it})=>rows.push([it.card||"",it.kind,it.name,it.desc||"",it.budget||0,...months.map(m=>it.vals[m]?it.vals[m]:"")]));
+  return{"카테고리":[["카드","구분"],...M.cats.map(x=>[x.card,x.kind])],"입력":rows,
     "설정":[["항목","값"],["입력시작월",M.gs],["입력종료월",M.ge]]};
 }
 
@@ -802,9 +818,9 @@ function aggregate(s,e){
   const months=range(s,e),n=months.length,R={};
   CARDS.forEach(g=>R[g]={a:0,b:0,byM:months.map(()=>0),cats:[]});
   const C={};
-  M.cats.forEach(c=>{const k=c.card+"|"+c.sub;if(!C[k]){C[k]={cat:c.sub,b:0,a:0,byM:months.map(()=>0)};R[c.card].cats.push(C[k])}});
+  M.cats.forEach(c=>{const k=c.card+"|"+c.kind;if(!C[k]){C[k]={cat:c.kind,b:0,a:0,byM:months.map(()=>0)};R[c.card].cats.push(C[k])}});
   const filled=new Set();
-  M.items.forEach(it=>{const c=catOf(it);if(!c)return;const o=C[c.card+"|"+c.sub],G=R[c.card];
+  M.items.forEach(it=>{const c=catOf(it);if(!c)return;const o=C[c.card+"|"+c.kind],G=R[c.card];
     o.b+=it.budget*n;G.b+=it.budget*n;
     months.forEach((m,j)=>{const v=it.vals[m]||0;if(!v)return;filled.add(m);o.a+=v;o.byM[j]+=v;G.a+=v;G.byM[j]+=v})});
   const bal={byM:months.map((_,j)=>R["수입"].byM[j]-R["저축투자"].byM[j]-R["지출"].byM[j])};
@@ -820,7 +836,7 @@ function groupCard(g,D){
   const subs=o.cats.map(c=>{const cp=pct(c.a,c.b),cov=exp&&c.a>c.b;
     return`<div class="sub"><div class="t"><span>${esc(c.cat)}</span><b>${N(c.a)}원</b></div>
       <div class="track"><div class="fill${cov?" over":""}" style="width:${Math.min(cp,100)}%"></div></div>
-      <div class="sm">예산 ${N(c.b)}원 · ${cp}% · ${exp?"잔여 "+sgn(c.b-c.a):"차이 "+sgn(c.a-c.b)}</div></div>`}).join("")||'<div class="sm">카테고리 관리에서 세부항목을 추가하세요</div>';
+      <div class="sm">예산 ${N(c.b)}원 · ${cp}% · ${exp?"잔여 "+sgn(c.b-c.a):"차이 "+sgn(c.a-c.b)}</div></div>`}).join("")||'<div class="sm">카테고리 관리에서 구분을 추가하세요</div>';
   return`<div class="card ${CARD_CLS[g]}">
     <div class="ch">${CARD_LABEL[g]}<span class="per">${n===1?lab(D.months[0]):n+"개월 누계"}</span></div>
     <div class="big">${N(o.a)}<small>원</small></div>
@@ -914,7 +930,7 @@ $("trendBox").addEventListener("toggle",()=>renderTrend());
 window.addEventListener("resize",()=>{clearTimeout(window.__tr);window.__tr=setTimeout(()=>renderTrend(),200)});
 
 /* ---------- 월별 입력 ---------- */
-// 구분 선택값은 카테고리 줄 번호 (구분 이름이 중복될 수 있으므로). 선택된 값의 세부항목은 칸 아래에 따로 표시
+// 구분 선택값은 카테고리 줄 번호 (구분 이름이 중복될 수 있으므로). 이름이 중복이면 선택된 값의 카드는 칸 아래에 따로 표시
 const kindOpts=sel=>CARDS.map(g=>{const cs=M.cats.map((c,n)=>({c,n})).filter(x=>x.c.card===g);return cs.length?`<optgroup label="${CARD_LABEL[g]}">${cs.map(({c,n})=>`<option value="${n}"${c===sel?" selected":""}>${esc(c===sel?c.kind:kindLabel(c))}</option>`).join("")}</optgroup>`:""}).join("");
 function kindSelect(i){const it=M.items[i],c=catOf(it);
   return`<select data-k="${i}" title="구분">${c?"":`<option value="" selected>${esc(it.kind||"(미지정)")}</option>`}${kindOpts(c)}</select>`}
@@ -941,7 +957,7 @@ function renderGrid(){
   rows.forEach(({it,i},r)=>{const c=catOf(it),card=c&&c.card;
     // 같은 구분이 이어지는 줄 수만큼 합계 칸을 묶음
     let sg="";const gk=grpOf(it);if(!r||grpOf(rows[r-1].it)!==gk){let z=r+1;while(z<rows.length&&grpOf(rows[z].it)===gk)z++;sg=`<td class="sg" rowspan="${z-r}" data-gk="${esc(gk)}"></td>`}
-    const one=M.items.filter(x=>grpOf(x)===gk).length<2,ks=c&&isDupKind(it.kind)?`<span class="ks" title="${esc(it.sub)}">${esc(it.sub)}</span>`:"";
+    const one=M.items.filter(x=>grpOf(x)===gk).length<2,ks=c&&isDupKind(it.kind)?`<span class="ks">${CARD_LABEL[c.card]}</span>`:"";
     h+=`<tr data-row="${i}"><td class="s1" style="background:var(--k-${c?c.card:"x"})">`+(EDIT?kindSelect(i):`<span class="vt">${esc(it.kind)||'<span class="z">미지정</span>'}</span>`)+ks+`</td>`+sg;
     if(EDIT){
       h+=`<td class="s2"><div class="nm"><button type="button" class="mv${one?" one":""}" data-mv="${i}" title="끌어서 순서 바꾸기 (같은 구분 안에서, 키보드 ↑↓)" aria-label="순서 바꾸기">≡</button><input class="txt" data-n="${i}" value="${esc(it.name)}" placeholder="항목명"><button class="del" data-del="${i}" title="이 항목 삭제">×</button></div></td>`+
@@ -1002,20 +1018,20 @@ function updTotals(){
 }
 $("grid").addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
-  if(d.n!==undefined){M.items[+d.n].name=t.value;touch();return}
-  if(d.d!==undefined){M.items[+d.d].desc=t.value;touch();return}
+  if(d.n!==undefined){M.items[+d.n].name=t.value;renderCats();touch();return}
+  if(d.d!==undefined){M.items[+d.d].desc=t.value;renderCats();touch();return}
   if(t.tagName!=="INPUT")return;const v=parseNum(t.value);
-  if(d.b!==undefined){M.items[+d.b].budget=v;updRowVar(+d.b)}
+  if(d.b!==undefined){M.items[+d.b].budget=v;updRowVar(+d.b);renderCats()}
   else if(d.i!==undefined){const it=M.items[+d.i];if(v)it.vals[d.m]=v;else delete it.vals[d.m];updRowVar(+d.i)}
   else return;
   updTotals();renderSummary();touch();
 });
 $("grid").addEventListener("change",e=>{const t=e.target;if(t.dataset.k===undefined)return;
-  const c=t.value===""?null:M.cats[+t.value];if(!c)return;const it=M.items[+t.dataset.k];it.kind=c.kind;it.sub=c.sub;renderGrid();renderSummary();touch()});
-$("grid").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const it=M.items[+b.dataset.del];
-  const has=Object.keys(it.vals).length;
+  const c=t.value===""?null:M.cats[+t.value];if(!c)return;const it=M.items[+t.dataset.k];it.kind=c.kind;it.card=c.card;renderGrid();renderSummary();renderCats();touch()});
+function delItem(i){const it=M.items[i],has=Object.keys(it.vals).length;
   if(!confirm(`'${it.kind} / ${it.name||"(이름 없음)"}' 항목을 삭제할까요?${has?`\n이 항목의 실적 ${has}개월치도 함께 지워집니다.`:""}`))return;
-  M.items.splice(+b.dataset.del,1);renderAll();touch()});
+  M.items.splice(i,1);renderAll();touch()}
+$("grid").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b)delItem(+b.dataset.del)});
 $("grid").addEventListener("focusout",e=>{const t=e.target;if(t.classList.contains("num"))t.value=N(parseNum(t.value))});
 $("grid").addEventListener("focusin",e=>{const t=e.target;if(t.classList.contains("num")&&parseNum(t.value)===0)t.select()});
 /* 항목 순서 바꾸기: 같은 구분 안에서만 (손잡이 끌기 또는 ↑↓ 키) */
@@ -1023,7 +1039,7 @@ function moveItem(i,to){ // i: M.items 번호, to: 같은 구분 안에서의 �
   const gk=grpOf(M.items[i]),slots=M.items.map((x,j)=>j).filter(j=>grpOf(M.items[j])===gk),from=slots.indexOf(i);
   to=Math.max(0,Math.min(slots.length-1,to));if(to===from)return i;
   const a=slots.map(j=>M.items[j]);a.splice(to,0,a.splice(from,1)[0]);slots.forEach((j,k)=>M.items[j]=a[k]);
-  const w=$("gridWrap"),x=w.scrollLeft,y=w.scrollTop;renderGrid();w.scrollLeft=x;w.scrollTop=y;touch();return slots[to]}
+  const w=$("gridWrap"),x=w.scrollLeft,y=w.scrollTop;renderGrid();w.scrollLeft=x;w.scrollTop=y;renderCats();touch();return slots[to]}
 /* 잡는 법: ≡ 손잡이는 바로, 마우스는 줄 아무 곳이나 위아래로 끌기, 터치는 항목명을 길게 누르기 */
 let DR=null,PD=null; // DR: 끄는 중, PD: 눌렀지만 아직 끌기 전
 const PRESS_MS=280;
@@ -1079,19 +1095,21 @@ $("grid").addEventListener("keydown",e=>{const h=e.target.closest("[data-mv]");i
 $("addItem").onclick=()=>{if(!M)return;
   if(!M.cats.length){alert("먼저 카테고리 관리에서 구분을 추가하세요.");return}
   openAdd()};
-/* 항목 추가 팝업: 월 예산 계획액만 선택 입력, 나머지는 필수 */
+/* 항목 추가 팝업: 월별 상세에서는 월 예산 계획액만 선택, 카테고리 관리에서는 구분·항목명만 필수(월·금액은 묻지 않음) */
+let ADD_CAT=null; // 카테고리 관리에서 연 경우 그 카테고리
+const addReq=()=>ADD_REQ.filter(([id])=>!ADD_CAT||id==="aKind"||id==="aName");
 const ADD_REQ=[["aKind",v=>v!==""&&!!M.cats[+v],"구분을 선택하세요"],["aName",v=>!!clean(v),"항목명을 입력하세요"],["aDesc",v=>!!clean(v),"항목설명을 입력하세요"],
   ["aYm",isYM,"월을 선택하세요"],["aAmt",v=>parseNum(v)!==0,"금액을 입력하세요"]];
 function addCheck(id){const[,ok,msg]=ADD_REQ.find(r=>r[0]===id),good=ok($(id).value);
   $(id).classList.toggle("bad",!good);$(id).setAttribute("aria-invalid",String(!good));$(id+"E").textContent=good?"":msg;return good}
 function addMonthLabel(){const v=$("aYm").value;$("aAmtL").textContent=isYM(v)?lab(v):"선택한 월"}
-function openAdd(){
-  $("aKind").innerHTML=`<option value="">선택하세요</option>`+kindOpts();
+function openAdd(cat=null){ADD_CAT=cat;$("addDlg").classList.toggle("cat",!!cat);
+  $("aKind").innerHTML=`<option value="">선택하세요</option>`+kindOpts();if(cat)$("aKind").value=M.cats.indexOf(cat);
   ["aName","aDesc","aAmt","aBud"].forEach(id=>$(id).value="");
   const n=nowYM();$("aYm").value=n>=M.gs&&n<=M.ge?n:M.gs;addMonthLabel(); // 기본: 이번 달(표시 기간 밖이면 표시 기간의 첫 달)
   ADD_REQ.forEach(([id])=>{$(id).classList.remove("bad");$(id).removeAttribute("aria-invalid");$(id+"E").textContent=""});
-  $("addDlg").classList.add("show");$("aKind").focus()}
-function closeAdd(){$("addDlg").classList.remove("show");$("addItem").focus()}
+  $("addDlg").classList.add("show");$(cat?"aName":"aKind").focus()}
+function closeAdd(){$("addDlg").classList.remove("show");(ADD_CAT&&document.querySelector(`#cmt [data-ca="${M.cats.indexOf(ADD_CAT)}"]`)||$("addItem")).focus({preventScroll:true})}
 $("addNo").onclick=closeAdd;
 $("addDlg").addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing)closeAdd()});
 $("aYm").addEventListener("change",addMonthLabel);
@@ -1099,10 +1117,12 @@ $("aYm").addEventListener("change",addMonthLabel);
 ADD_REQ.forEach(([id])=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{if($(id).classList.contains("bad"))addCheck(id)})));
 ["aAmt","aBud"].forEach(id=>$(id).addEventListener("blur",()=>{const t=$(id);if(clean(t.value))t.value=N(parseNum(t.value))}));
 $("addForm").addEventListener("submit",e=>{e.preventDefault();if(!M)return;
-  const bad=ADD_REQ.filter(([id])=>!addCheck(id));if(bad.length){$(bad[0][0]).focus();return}
+  const bad=addReq().filter(([id])=>!addCheck(id));if(bad.length){$(bad[0][0]).focus();return}
   const ym=$("aYm").value;
   const ac=M.cats[+$("aKind").value];
-  M.items.push({kind:ac.kind,sub:ac.sub,name:clean($("aName").value),desc:clean($("aDesc").value),budget:parseNum($("aBud").value),vals:{[ym]:parseNum($("aAmt").value)}});
+  const ni=M.items.push({card:ac.card,kind:ac.kind,name:clean($("aName").value),desc:clean($("aDesc").value),budget:parseNum($("aBud").value),vals:ADD_CAT?{}:{[ym]:parseNum($("aAmt").value)}})-1;
+  if(ADD_CAT){OPEN.add(catKey(ac));closeAdd();renderAll();touch();
+    const r=document.querySelector(`#cmt .ir[data-ir="${ni}"]`);if(r){r.classList.add("newrow");r.scrollIntoView({block:"nearest"})}return}
   // 고른 월이 표시 기간 밖이면 보이도록 기간을 넓힘(1년이 넘으면 그 달만 표시)
   if(ym<M.gs||ym>M.ge){let s=ym<M.gs?ym:M.gs,en=ym>M.ge?ym:M.ge;if(range(s,en).length>12)s=en=ym;
     M.gs=s;M.ge=en;GR={s,e:en};$("gs").value=s;$("ge").value=en;markGNow()}
@@ -1111,38 +1131,56 @@ $("addForm").addEventListener("submit",e=>{e.preventDefault();if(!M)return;
   if(tr){tr.classList.add("newrow");tr.scrollIntoView({block:"center"})}});
 
 /* ---------- 카테고리 관리 ---------- */
-const catTaken=(kind,sub,except)=>M.cats.some(c=>c!==except&&c.kind===kind&&c.sub===sub);
-const catItems=c=>M.items.filter(it=>it.kind===c.kind&&it.sub===c.sub);
+const catKey=c=>c.card+"|"+c.kind;
+const catTaken=(card,kind,except)=>M.cats.some(c=>c!==except&&c.kind===kind&&c.card===card);
+const catItems=c=>M.items.map((it,i)=>({it,i})).filter(({it})=>it.kind===c.kind&&it.card===c.card);
+const OPEN=new Set(); // 항목을 펼쳐 둔 카테고리
 function renderCats(){
-  let h=`<thead><tr><th>카드</th><th>구분 (입력 표 선택값)</th><th>세부항목 (카드 안 표시)</th><th>사용 항목</th><th></th></tr></thead><tbody>`;
-  M.cats.forEach((c,i)=>{h+=`<tr><td><select data-cc="${i}">${CARDS.map(g=>`<option value="${g}"${g===c.card?" selected":""}>${CARD_LABEL[g]}</option>`).join("")}</select></td>
-    <td><input class="txt" data-ck="${i}" value="${esc(c.kind)}"></td><td><input class="txt" data-cs="${i}" value="${esc(c.sub)}"></td>
-    <td class="c">${catItems(c).length}개</td>
-    <td class="c"><button class="sm" data-cu="${i}" title="위로"${i?"":" disabled"}>▲</button> <button class="sm" data-cx="${i}" title="삭제">삭제</button></td></tr>`});
+  let h=`<thead><tr><th>카드</th><th>구분</th><th>항목</th><th></th></tr></thead><tbody>`;
+  M.cats.forEach((c,i)=>{const its=catItems(c),op=OPEN.has(catKey(c));
+    h+=`<tr><td><select data-cc="${i}" title="카드">${CARDS.map(g=>`<option value="${g}"${g===c.card?" selected":""}>${CARD_LABEL[g]}</option>`).join("")}</select></td>
+    <td><input class="txt" data-ck="${i}" value="${esc(c.kind)}"></td>
+    <td class="c"><button class="tg" data-co="${i}" aria-expanded="${op}">항목 ${its.length}개 ${op?"▴":"▾"}</button></td>
+    <td class="c"><button class="sm" data-cu="${i}" title="위로"${i?"":" disabled"}>▲</button> <button class="sm" data-cx="${i}" title="삭제">삭제</button></td></tr>`;
+    if(op)h+=`<tr class="ci"><td colspan="4">`+(its.length?`<div class="ir hd"><span>항목명</span><span>항목설명</span><span class="n">월 예산</span><span></span></div>`+
+      its.map(({it,i:j})=>`<div class="ir" data-ir="${j}"><input class="txt" data-in="${j}" value="${esc(it.name)}" placeholder="항목명" aria-label="항목명"><input class="txt" data-id="${j}" value="${esc(it.desc||"")}" placeholder="설명 입력" aria-label="항목설명"><input class="num" inputmode="numeric" data-ib="${j}" value="${N(it.budget)}" aria-label="월 예산"><button class="del" data-ix="${j}" title="이 항목 삭제" aria-label="항목 삭제">×</button></div>`).join(""):`<div class="none">아직 항목이 없습니다.</div>`)+
+      `<button class="sm ia" data-ca="${i}">+ 항목 추가</button></td></tr>`});
   $("cmt").innerHTML=h+"</tbody>";
+  $("catAll").textContent=M.cats.length&&M.cats.every(c=>OPEN.has(catKey(c)))?"모두 접기":"모두 펼치기";
 }
-$("cmt").addEventListener("change",e=>{const t=e.target,d=t.dataset;
-  if(d.cc!==undefined)M.cats[+d.cc].card=t.value;
-  else if(d.cs!==undefined||d.ck!==undefined){
-    const isK=d.ck!==undefined,c=M.cats[+(isK?d.ck:d.cs)],v=clean(t.value),kind=isK?v:c.kind,sub=isK?c.sub:v;
-    if(!v||catTaken(kind,sub,c)){alert(v?`구분 '${kind}' / 세부항목 '${sub}' 조합은 이미 있습니다.`:`${isK?"구분":"세부항목"}은 비워 둘 수 없습니다.`);t.value=isK?c.kind:c.sub;return}
-    catItems(c).forEach(it=>{it.kind=kind;it.sub=sub});c.kind=kind;c.sub=sub}
+$("catAll").onclick=()=>{if(!M)return;const all=M.cats.every(c=>OPEN.has(catKey(c)));OPEN.clear();if(!all)M.cats.forEach(c=>OPEN.add(catKey(c)));renderCats()};
+// 항목 편집: 입력하는 동안 값을 바로 반영하고, 칸을 벗어나면 월별 상세 표도 다시 그림
+$("cmt").addEventListener("input",e=>{const t=e.target,d=t.dataset;
+  if(d.in!==undefined)M.items[+d.in].name=t.value;
+  else if(d.id!==undefined)M.items[+d.id].desc=t.value;
+  else if(d.ib!==undefined){M.items[+d.ib].budget=parseNum(t.value);renderSummary()}
   else return;
+  touch()});
+$("cmt").addEventListener("focusin",e=>{const t=e.target;if(t.classList.contains("num")&&parseNum(t.value)===0)t.select()});
+$("cmt").addEventListener("focusout",e=>{const t=e.target;if(t.classList.contains("num"))t.value=N(parseNum(t.value))});
+$("cmt").addEventListener("change",e=>{const t=e.target,d=t.dataset;
+  if(d.in!==undefined||d.id!==undefined||d.ib!==undefined){renderGrid();return}
+  if(d.cc===undefined&&d.ck===undefined)return;
+  const isK=d.ck!==undefined,c=M.cats[+(isK?d.ck:d.cc)],card=isK?c.card:t.value,kind=isK?clean(t.value):c.kind;
+  if(!kind||catTaken(card,kind,c)){alert(kind?`'${CARD_LABEL[card]}' 카드에 구분 '${kind}'가 이미 있습니다.`:"구분은 비워 둘 수 없습니다.");t.value=isK?c.kind:c.card;return}
+  const its=catItems(c),op=OPEN.delete(catKey(c));its.forEach(({it})=>{it.card=card;it.kind=kind});c.card=card;c.kind=kind;if(op)OPEN.add(catKey(c));
   renderAll();touch()});
-$("cmt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.cu!==undefined){const i=+b.dataset.cu;[M.cats[i-1],M.cats[i]]=[M.cats[i],M.cats[i-1]];renderAll();touch()}
-  if(b.dataset.cx!==undefined){const c=M.cats[+b.dataset.cx],u=catItems(c).length;
-    if(u){alert(`'${c.kind} / ${c.sub}'를 쓰는 입력 항목이 ${u}개 있습니다. 항목의 구분을 바꾸거나 삭제한 뒤 지워 주세요.`);return}
-    if(!confirm(`카테고리 '${c.kind} / ${c.sub}'를 삭제할까요?`))return;M.cats.splice(+b.dataset.cx,1);renderAll();touch()}});
-/* 카테고리 추가 팝업: 카드·구분·세부항목 모두 필수, 구분은 중복 가능(구분+세부항목 조합만 달라야 함) */
-const CAT_REQ=[["cCard",()=>CARDS.includes($("cCard").value)?"":"카드를 선택하세요"],["cKind",()=>clean($("cKind").value)?"":"구분을 입력하세요"],
-  ["cSub",()=>{const v=clean($("cSub").value);return!v?"세부항목을 입력하세요":catTaken(clean($("cKind").value),v)?"이 구분에 같은 세부항목이 이미 있습니다":""}]];
+$("cmt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.co!==undefined){const k=catKey(M.cats[+d.co]);if(!OPEN.delete(k))OPEN.add(k);renderCats();document.querySelector(`#cmt [data-co="${d.co}"]`).focus({preventScroll:true})}
+  if(d.ca!==undefined)openAdd(M.cats[+d.ca]);
+  if(d.ix!==undefined)delItem(+d.ix);
+  if(d.cu!==undefined){const i=+d.cu;[M.cats[i-1],M.cats[i]]=[M.cats[i],M.cats[i-1]];renderAll();touch()}
+  if(d.cx!==undefined){const c=M.cats[+d.cx],u=catItems(c).length;
+    if(u){alert(`구분 '${c.kind}'에 항목이 ${u}개 있습니다. 항목을 다른 구분으로 옮기거나 삭제한 뒤 지워 주세요.`);return}
+    if(!confirm(`카테고리 '${CARD_LABEL[c.card]} / ${c.kind}'를 삭제할까요?`))return;OPEN.delete(catKey(c));M.cats.splice(+d.cx,1);renderAll();touch()}});
+/* 카테고리 추가 팝업: 카드·구분 모두 필수, 같은 카드 안에서는 구분 중복 불가 */
+const CAT_REQ=[["cCard",()=>CARDS.includes($("cCard").value)?"":"카드를 선택하세요"],
+  ["cKind",()=>{const v=clean($("cKind").value);return!v?"구분을 입력하세요":catTaken($("cCard").value,v)?"이 카드에 같은 구분이 이미 있습니다":""}]];
 function catMark(id,msg){$(id).classList.toggle("bad",!!msg);if(msg)$(id).setAttribute("aria-invalid","true");else $(id).removeAttribute("aria-invalid");$(id+"E").textContent=msg}
 function closeCat(){$("catDlg").classList.remove("show");$("addCat").focus()}
 $("addCat").onclick=()=>{if(!M)return;
   $("cCard").innerHTML=`<option value="">선택하세요</option>`+CARDS.map(g=>`<option value="${g}">${CARD_LABEL[g]}</option>`).join("");
-  $("cKinds").innerHTML=[...new Set(M.cats.map(c=>c.kind))].map(k=>`<option value="${esc(k)}"></option>`).join("");
-  $("cKind").value=$("cSub").value="";CAT_REQ.forEach(([id])=>catMark(id,""));
+  $("cKind").value="";CAT_REQ.forEach(([id])=>catMark(id,""));
   $("catDlg").classList.add("show");$("cCard").focus()};
 $("catNo").onclick=closeCat;
 $("catDlg").addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing)closeCat()});
@@ -1150,10 +1188,10 @@ $("catDlg").addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing)c
 $("catForm").addEventListener("input",()=>CAT_REQ.forEach(([id,chk])=>{if($(id).classList.contains("bad"))catMark(id,chk())}));
 $("catForm").addEventListener("submit",e=>{e.preventDefault();if(!M)return;
   const bad=CAT_REQ.filter(([id,chk])=>{const m=chk();catMark(id,m);return m});if(bad.length){$(bad[0][0]).focus();return}
-  const c={card:$("cCard").value,kind:clean($("cKind").value),sub:clean($("cSub").value)};
-  // 같은 카드의 같은 구분이 있으면 그 바로 아래, 없으면 맨 끝에 추가
-  let at=M.cats.length;M.cats.forEach((x,j)=>{if(x.card===c.card&&x.kind===c.kind)at=j+1});
-  M.cats.splice(at,0,c);closeCat();renderAll();touch();
+  const c={card:$("cCard").value,kind:clean($("cKind").value)};
+  // 같은 카드의 마지막 구분 아래에 추가하고, 바로 항목을 넣을 수 있게 펼쳐 둠
+  let at=M.cats.length;M.cats.forEach((x,j)=>{if(x.card===c.card)at=j+1});
+  M.cats.splice(at,0,c);OPEN.add(catKey(c));closeCat();renderAll();touch();
   const tr=document.querySelector(`#cmt [data-ck="${at}"]`).closest("tr");tr.classList.add("newrow");tr.scrollIntoView({block:"nearest"})});
 
 function renderAll(){renderSummary();renderGrid();renderCats()}
