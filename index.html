@@ -445,8 +445,8 @@ details.cm[open] summary::after{content:"접기 ▴"}
     <div class="fld"><span class="cap">항목명 <b>*</b></span><select id="aItem" class="pick" aria-label="항목명 선택"></select><span class="er pick" id="aItemE"></span><input type="text" id="aName" aria-label="새 항목명" placeholder="새 항목명 (예: 통신비)"><span class="er" id="aNameE"></span></div>
     <label class="fld"><span class="cap">항목설명 <b>*</b></span><input type="text" id="aDesc" placeholder="예: 휴대폰 요금"><span class="er" id="aDescE"></span></label>
     <div class="two">
-      <label class="fld"><span class="cap">월 선택 <b>*</b></span><input type="month" id="aYm"><span class="er" id="aYmE"></span></label>
-      <label class="fld"><span class="cap"><span id="aAmtL">선택한 월</span> 금액 <b>*</b></span><input type="text" class="amt" id="aAmt" inputmode="numeric" placeholder="0"><span class="er" id="aAmtE"></span></label>
+      <label class="fld"><span class="cap">월 (선택)</span><input type="month" id="aYm"><span class="er" id="aYmE"></span></label>
+      <label class="fld"><span class="cap"><span id="aAmtL">선택한 월</span> 금액 (선택)</span><input type="text" class="amt" id="aAmt" inputmode="numeric" placeholder="나중에 입력 가능"></label>
     </div>
     <div class="lb" id="aCur" role="status"></div>
     <label class="fld"><span class="cap">월 예산 계획액 (선택)</span><input type="text" class="amt" id="aBud" inputmode="numeric" placeholder="비워 두면 0"></label>
@@ -1110,7 +1110,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DR)dragEnd(false)})
 $("addItem").onclick=()=>{if(!M)return;
   if(!M.cats.length){alert("먼저 카테고리 관리에서 구분을 추가하세요.");return}
   openAdd()};
-/* 항목 추가 팝업: 월별 상세에서는 월 예산 계획액만 선택, 카테고리 관리에서는 구분·항목명·항목설명이 필수(월·금액은 묻지 않음).
+/* 항목 추가 팝업: 월별 상세에서는 월·금액·월 예산 계획액이 선택(금액을 적으면 월은 필요), 카테고리 관리에서는 구분·항목명·항목설명이 필수(월·금액은 묻지 않음).
    월별 상세에서는 항목명을 그 구분의 기존 항목에서 고르거나(그 항목에 금액이 들어감) 새로 적음 */
 let ADD_CAT=null; // 카테고리 관리에서 연 경우 그 카테고리
 const addReq=()=>ADD_REQ.filter(([id])=>ADD_CAT?["aKind","aName","aDesc"].includes(id):id!=="aName"||$("aItem").value==="new");
@@ -1128,9 +1128,9 @@ function addPick(){const it=addPicked();$("addDlg").classList.toggle("new",$("aI
   else if(ADD_AUTO){$("aDesc").value=$("aBud").value="";ADD_AUTO=false}
   addCur()}
 function addCur(){const it=addPicked(),ym=$("aYm").value,v=it&&isYM(ym)&&it.vals[ym];
-  $("aCur").textContent=v?`이 항목의 ${lab(ym)}에는 이미 ${N(v)}원이 있습니다. 추가하면 새 금액으로 바뀝니다.`:""}
+  $("aCur").textContent=v?`이 항목의 ${lab(ym)}에는 이미 ${N(v)}원이 있습니다. 금액을 적으면 새 금액으로 바뀌고, 비워 두면 그대로입니다.`:""}
 const ADD_REQ=[["aKind",v=>v!==""&&!!M.cats[+v],"구분을 선택하세요"],["aItem",v=>v!=="","항목을 선택하거나 새 항목 추가를 고르세요"],["aName",v=>!!clean(v),"항목명을 입력하세요"],["aDesc",v=>!!clean(v),"항목설명을 입력하세요"],
-  ["aYm",isYM,"월을 선택하세요"],["aAmt",v=>parseNum(v)!==0,"금액을 입력하세요"]];
+  ["aYm",v=>isYM(v)||!clean($("aAmt").value),"금액을 넣을 월을 선택하세요"]];
 function addCheck(id){const[,ok,msg]=ADD_REQ.find(r=>r[0]===id),good=ok($(id).value);
   $(id).classList.toggle("bad",!good);$(id).setAttribute("aria-invalid",String(!good));$(id+"E").textContent=good?"":msg;return good}
 function addMonthLabel(){const v=$("aYm").value;$("aAmtL").textContent=isYM(v)?lab(v):"선택한 월"}
@@ -1148,18 +1148,19 @@ $("aKind").addEventListener("change",addFillItems);
 $("aItem").addEventListener("change",()=>{addPick();if($("aItem").value==="new")$("aName").focus()});
 // 오류가 표시된 칸은 고치는 즉시 다시 확인
 ADD_REQ.forEach(([id])=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{if($(id).classList.contains("bad"))addCheck(id)})));
+$("aAmt").addEventListener("input",()=>{if($("aYm").classList.contains("bad"))addCheck("aYm")});
 ["aAmt","aBud"].forEach(id=>$(id).addEventListener("blur",()=>{const t=$(id);if(clean(t.value))t.value=N(parseNum(t.value))}));
 $("addForm").addEventListener("submit",e=>{e.preventDefault();if(!M)return;
   const bad=addReq().filter(([id])=>!addCheck(id));if(bad.length){$(bad[0][0]).focus();return}
-  const ym=$("aYm").value;
+  const ym=$("aYm").value,amt=parseNum($("aAmt").value),hasAmt=!ADD_CAT&&!!clean($("aAmt").value); // 금액을 비우면 월별 금액은 건드리지 않음
   const ac=M.cats[+$("aKind").value];
   const ex=addPicked();
-  if(ex){ex.desc=clean($("aDesc").value);ex.budget=parseNum($("aBud").value);ex.vals[ym]=parseNum($("aAmt").value)}
-  const ni=ex?M.items.indexOf(ex):M.items.push({card:ac.card,kind:ac.kind,name:clean($("aName").value),desc:clean($("aDesc").value),budget:parseNum($("aBud").value),vals:ADD_CAT?{}:{[ym]:parseNum($("aAmt").value)}})-1;
+  if(ex){ex.desc=clean($("aDesc").value);ex.budget=parseNum($("aBud").value);if(hasAmt){if(amt)ex.vals[ym]=amt;else delete ex.vals[ym]}}
+  const ni=ex?M.items.indexOf(ex):M.items.push({card:ac.card,kind:ac.kind,name:clean($("aName").value),desc:clean($("aDesc").value),budget:parseNum($("aBud").value),vals:hasAmt&&amt?{[ym]:amt}:{}})-1;
   if(ADD_CAT){OPEN.add(catKey(ac));closeAdd();renderAll();touch();
     const r=document.querySelector(`#cmt .ir[data-ir="${ni}"]`);if(r){r.classList.add("newrow");r.scrollIntoView({block:"nearest"})}return}
   // 고른 월이 표시 기간 밖이면 보이도록 기간을 넓힘(1년이 넘으면 그 달만 표시)
-  if(ym<M.gs||ym>M.ge){let s=ym<M.gs?ym:M.gs,en=ym>M.ge?ym:M.ge;if(range(s,en).length>12)s=en=ym;
+  if(hasAmt&&(ym<M.gs||ym>M.ge)){let s=ym<M.gs?ym:M.gs,en=ym>M.ge?ym:M.ge;if(range(s,en).length>12)s=en=ym;
     M.gs=s;M.ge=en;GR={s,e:en};$("gs").value=s;$("ge").value=en;markGNow()}
   closeAdd();renderAll();touch();
   const tr=document.querySelector(`#grid tr[data-row="${ni}"]`);
