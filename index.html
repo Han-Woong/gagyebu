@@ -161,14 +161,14 @@ th.cur{background:#3a6fd0 !important}
 .grid.nogrp .sg{display:none}
 /* 항목 순서 바꾸기 (편집 모드): 줄이 손을 따라 움직이고 나머지 줄은 비켜남 */
 #gridWrap.edit .grid .s2{width:172px;min-width:172px;max-width:172px}
-.grid .mv{flex:0 0 28px;align-self:stretch;min-height:28px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:var(--bg);color:var(--mut);padding:0;font-size:18px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.grid .mv:hover{color:#fff;background:var(--pri)}.grid .mv.one{visibility:hidden}
-.grid.moving,.grid.moving *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.mv{flex:0 0 28px;align-self:stretch;min-height:28px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:var(--bg);color:var(--mut);padding:0;font-size:18px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mv:hover{color:#fff;background:var(--pri)}.mv.one{visibility:hidden}
+.moving,.moving *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .grid.moving tr[data-row] td:not(.sg):not(.s1){transition:transform .14s ease}
 .grid.moving tr.drag td:not(.sg):not(.s1){transition:none;background:color-mix(in srgb,var(--pri) 24%,var(--card));box-shadow:0 5px 12px rgba(0,0,0,.28),inset 0 2px 0 var(--pri),inset 0 -2px 0 var(--pri)}
 .grid.moving tr.drag td:not(.sg):not(.s1):not(.s2){position:relative;z-index:1}
 .grid.moving tr.drag td.s2{z-index:3}
-.grid.moving tr.drag .mv{background:var(--pri);color:#fff}.grid .cv{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.moving .drag .mv{background:var(--pri);color:#fff}.grid .cv{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .grid .cv input.num{min-width:84px}
 .vr{font-size:10.5px;font-weight:600;margin-left:3px;white-space:nowrap}
 .vr.b{color:var(--blue)}.vr.r{color:var(--bad)}
@@ -234,7 +234,9 @@ details.cm[open] summary::after{content:"접기 ▴"}
 .cmt td select{min-width:100px}
 .cmt .tg{border:0;background:transparent;color:var(--pri);font:inherit;padding:4px 6px;white-space:nowrap}
 .cmt tr.ci td{padding:6px 8px 10px 24px;background:var(--bg);white-space:normal}
-.cmt .ir{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(90px,1.5fr) 110px 28px;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:2px 0}
+.cmt.moving .ir{transition:transform .14s ease}
+.cmt.moving .ir.drag{transition:none;position:relative;z-index:2;border-radius:6px;background:color-mix(in srgb,var(--pri) 24%,var(--card));box-shadow:0 5px 12px rgba(0,0,0,.28),inset 0 0 0 2px var(--pri)}
+.cmt .ir{display:grid;grid-template-columns:28px minmax(90px,1.1fr) minmax(90px,1.5fr) 110px 28px;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:2px 0}
 .cmt .ir.hd{font-size:11px;color:var(--mut)}.cmt .ir.hd span{padding:0 4px}.cmt .ir.hd .n{text-align:right}
 .cmt .ir input.num{min-width:0}
 .cmt .ir .del{border:0;background:transparent;color:var(--mut);padding:4px;font-size:15px;line-height:1}.cmt .ir .del:hover{color:var(--bad)}
@@ -319,7 +321,8 @@ details.cm[open] summary::after{content:"접기 ▴"}
   .cmt td{padding:2px 3px}
   .cmt td select{min-width:80px}
   .cmt tr.ci td{padding:4px 4px 8px 8px}
-  .cmt .ir{grid-template-columns:minmax(80px,1fr) minmax(70px,1fr) 78px 26px;gap:2px}
+  .cmt .ir{grid-template-columns:36px minmax(74px,1fr) minmax(60px,1fr) 74px 24px;gap:2px}
+  .cmt .mv{min-height:36px;font-size:20px}
   .cmt input[data-ck]{min-width:80px}
   .note{font-size:11px}
 }
@@ -408,7 +411,7 @@ details.cm[open] summary::after{content:"접기 ▴"}
       <summary>카테고리 관리</summary>
       <div class="note">
         <b>카드</b>는 종합 현황의 큰 카드(수입 / 저축투자 / 지출), <b>구분</b>은 카드 안에 보이는 이름이자 월별 상세에서 고르는 값입니다.<br>
-        <b>항목 N개</b>를 누르면 그 구분의 항목을 보고 추가·편집할 수 있습니다. 월별 상세와 같은 항목이라 한쪽에서 고치면 다른 쪽에도 바로 반영됩니다. 월별 금액은 월별 상세에서 입력합니다.
+        <b>항목 N개</b>를 누르면 그 구분의 항목을 보고 추가·편집할 수 있습니다. 월별 상세와 같은 항목이라 한쪽에서 고치면 다른 쪽에도 바로 반영됩니다. 줄을 위아래로 끌면 순서가 바뀝니다(휴대폰은 ≡를 끌거나 항목명을 길게 누르기). 월별 금액은 월별 상세에서 입력합니다.
       </div>
       <div class="cmwrap"><table class="cmt" id="cmt"></table></div>
       <div class="rowacts"><button class="sm" id="addCat">+ 카테고리 추가</button><button class="sm" id="catAll">모두 펼치기</button><button class="sm save" id="saveBtn2" disabled>💾 저장</button></div>
@@ -1043,55 +1046,65 @@ function moveItem(i,to){ // i: M.items 번호, to: 같은 구분 안에서의 �
 /* 잡는 법: ≡ 손잡이는 바로, 마우스는 줄 아무 곳이나 위아래로 끌기, 터치는 항목명을 길게 누르기 */
 let DR=null,PD=null; // DR: 끄는 중, PD: 눌렀지만 아직 끌기 전
 const PRESS_MS=280;
-function dragCells(r){return r.querySelectorAll("td:not(.sg):not(.s1)")}
-function dragShift(r,px){dragCells(r).forEach(td=>td.style.transform=px?`translateY(${px}px)`:"")}
-function dragMark(){ // 원래 자리는 움직이지 않는 구분 칸(.s1)으로 계산
-  const{rows,from}=DR,R=rows.map(r=>r.querySelector(".s1").getBoundingClientRect()),z=R[from].height/rows[from].querySelector(".s1").offsetHeight||1;
+// 끌 수 있는 곳: 월별 상세 표(편집 모드), 카테고리 관리의 항목 목록
+const ZONES=[
+  {wrap:$("gridWrap"),box:$("grid"),row:"tr[data-row]",idx:r=>+r.dataset.row,on:()=>EDIT,hold:".s2",base:r=>r.querySelector(".s1"),
+    cells:r=>r.querySelectorAll("td:not(.sg):not(.s1)"), // 구분 칸(.s1)은 움직이지 않아 원래 자리의 기준이 됨
+    edge(){const b=this.wrap.getBoundingClientRect();return[Math.max(b.top,0)+80,Math.min(b.bottom,innerHeight)-60]},scroll(v){this.wrap.scrollTop+=v}},
+  {wrap:$("cmt"),box:$("cmt"),row:".ir[data-ir]",idx:r=>+r.dataset.ir,on:()=>!!M,hold:"[data-in]",base:r=>r,cells:r=>[r],
+    edge:()=>[130,innerHeight-60],scroll:v=>window.scrollBy(0,v)}];
+function dragShift(Z,r,px){Z.cells(r).forEach(td=>td.style.transform=px?`translateY(${px}px)`:"")}
+function dragMark(){ // 끌기 시작할 때의 자리(R0)에 그 뒤 스크롤된 만큼을 더해 계산
+  const{rows,from,Z,z}=DR,sh=DR.top0()-DR.t0,R=DR.R0.map(r=>({top:r.top+sh,bottom:r.bottom+sh,height:r.height}));
   const h=R[from].height,top=Math.max(R[0].top,Math.min(R[R.length-1].bottom-h,DR.y-DR.grab)),bot=top+h;
   let to=from; // 옆 줄을 절반만 넘어도 자리가 바뀜
   for(let k=from-1;k>=0&&top<R[k].top+R[k].height/2;k--)to=k;
   for(let k=from+1;k<R.length&&bot>R[k].top+R[k].height/2;k++)to=k;
   DR.to=to;
-  rows.forEach((r,k)=>dragShift(r,k===from?(top-R[from].top)/z:k>from&&k<=to?-h/z:k<from&&k>=to?h/z:0))}
-function dragScroll(){if(!DR)return;const w=$("gridWrap"),b=w.getBoundingClientRect(),t=Math.max(b.top,0)+80,e=Math.min(b.bottom,innerHeight)-60;
+  rows.forEach((r,k)=>dragShift(Z,r,k===from?(top-R[from].top)/z:k>from&&k<=to?-h/z:k<from&&k>=to?h/z:0))}
+function dragScroll(){if(!DR)return;const[t,e]=DR.Z.edge();
   const over=DR.y<t?DR.y-t:DR.y>e?DR.y-e:0; // 가장자리에 가까울수록 빨리 넘어감
-  if(over&&DR.moved){w.scrollTop+=Math.sign(over)*Math.min(14,2+Math.abs(over)/5);dragMark()}
+  if(over&&DR.moved){DR.Z.scroll(Math.sign(over)*Math.min(14,2+Math.abs(over)/5));dragMark()}
   DR.raf=requestAnimationFrame(dragScroll)}
-function dragStart(p){PD=null;clearTimeout(p.timer);if(!EDIT||!M.items[p.i])return;
-  const gk=grpOf(M.items[p.i]),rows=[...document.querySelectorAll("#grid tr[data-row]")].filter(r=>grpOf(M.items[+r.dataset.row])===gk),from=rows.findIndex(r=>+r.dataset.row===p.i);
+function dragStart(p){PD=null;clearTimeout(p.timer);const Z=p.Z;if(!Z.on()||!M.items[p.i])return;
+  if(document.activeElement&&Z.box.contains(document.activeElement))document.activeElement.blur(); // 먼저 확정: 이때 목록이 다시 그려질 수 있음
+  const gk=grpOf(M.items[p.i]),rows=[...Z.box.querySelectorAll(Z.row)].filter(r=>grpOf(M.items[Z.idx(r)])===gk),from=rows.findIndex(r=>Z.idx(r)===p.i);
   if(from<0||rows.length<2)return;
-  if(document.activeElement&&$("grid").contains(document.activeElement))document.activeElement.blur();
   const sel=getSelection();if(sel)sel.removeAllRanges();
-  DR={i:p.i,rows,from,to:from,y:p.y,y0:p.y,grab:p.y-rows[from].querySelector(".s1").getBoundingClientRect().top,moved:false,id:p.id};
-  try{$("gridWrap").setPointerCapture(p.id)}catch(x){}
-  rows[from].classList.add("drag");$("grid").classList.add("moving");
+  const R0=rows.map(r=>Z.base(r).getBoundingClientRect()),ref=Z.box,top0=()=>ref.getBoundingClientRect().top;
+  DR={i:p.i,Z,rows,from,to:from,R0,top0,t0:top0(),z:R0[from].height/Z.base(rows[from]).offsetHeight||1,y:p.y,y0:p.y,grab:p.y-R0[from].top,moved:false,id:p.id};
+  try{Z.wrap.setPointerCapture(p.id)}catch(x){}
+  rows[from].classList.add("drag");Z.box.classList.add("moving");
   if(p.touch&&navigator.vibrate)try{navigator.vibrate(15)}catch(x){}
   DR.raf=requestAnimationFrame(dragScroll)}
 function dragEnd(drop){if(PD){clearTimeout(PD.timer);PD=null}if(!DR)return;const d=DR;DR=null;cancelAnimationFrame(d.raf);
-  $("grid").classList.remove("moving");d.rows.forEach(r=>{r.classList.remove("drag");dragShift(r,0)});
-  if(drop&&d.moved&&d.to!==d.from){const ni=moveItem(d.i,d.to),tr=document.querySelector(`#grid tr[data-row="${ni}"]`);if(tr)tr.classList.add("newrow")}}
-$("gridWrap").addEventListener("pointerdown",e=>{if(!EDIT||e.button||DR||PD||!e.isPrimary)return;
-  const tr=e.target.closest("tr[data-row]");if(!tr)return;const touch=e.pointerType!=="mouse",h=e.target.closest("[data-mv]");
-  const p={i:+tr.dataset.row,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,touch};
+  d.Z.box.classList.remove("moving");d.rows.forEach(r=>{r.classList.remove("drag");dragShift(d.Z,r,0)});
+  if(drop&&d.moved&&d.to!==d.from){const ni=moveItem(d.i,d.to),tr=[...d.Z.box.querySelectorAll(d.Z.row)].find(r=>d.Z.idx(r)===ni);if(tr)tr.classList.add("newrow")}}
+ZONES.forEach(Z=>{
+Z.wrap.addEventListener("pointerdown",e=>{if(!Z.on()||e.button||DR||PD||!e.isPrimary)return;
+  const tr=e.target.closest(Z.row);if(!tr)return;const touch=e.pointerType!=="mouse",h=e.target.closest("[data-mv]");
+  const p={Z,i:Z.idx(tr),x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,touch};
   if(h){e.preventDefault();dragStart(p);return}
   // 고치는 중인 칸·구분 선택·삭제 버튼에서는 끌기를 시작하지 않음
   if(e.target.closest("select,.del,.sg")||e.target===document.activeElement)return;
-  if(touch){if(!e.target.closest(".s2"))return;p.timer=setTimeout(()=>{if(PD===p)dragStart(p)},PRESS_MS)}
+  if(touch){if(!e.target.closest(Z.hold))return;p.timer=setTimeout(()=>{if(PD===p)dragStart(p)},PRESS_MS)}
   PD=p});
-$("gridWrap").addEventListener("pointermove",e=>{
+Z.wrap.addEventListener("pointermove",e=>{
   if(PD&&e.pointerId===PD.id){PD.y=e.clientY;const dx=Math.abs(e.clientX-PD.x0),dy=Math.abs(e.clientY-PD.y0);
     if(PD.touch){if(dx>8||dy>8){clearTimeout(PD.timer);PD=null}} // 길게 누르기 전에 움직이면 화면 넘기기
     else if(dy>6&&dy>dx){const p=PD;p.y=p.y0;dragStart(p)}
     else if(dx>12)PD=null} // 옆으로 끌면 글자 선택
-  if(!DR||e.pointerId!==DR.id)return;DR.y=e.clientY;if(Math.abs(DR.y-DR.y0)>4)DR.moved=true;if(DR.moved)dragMark()});
+  if(!DR||e.pointerId!==DR.id)return;DR.y=e.clientY;if(Math.abs(DR.y-DR.y0)>4)DR.moved=true;if(DR.moved)dragMark()})});
 document.addEventListener("pointerup",e=>{if(PD&&e.pointerId===PD.id||DR&&e.pointerId===DR.id)dragEnd(true)});
 document.addEventListener("pointercancel",e=>{if(PD&&e.pointerId===PD.id||DR&&e.pointerId===DR.id)dragEnd(false)});
 // 끄는 동안에는 화면이 같이 넘어가거나 길게 누르기 메뉴가 뜨지 않게 함
-$("gridWrap").addEventListener("touchmove",e=>{if(DR&&e.cancelable)e.preventDefault()},{passive:false});
-$("gridWrap").addEventListener("contextmenu",e=>{if(DR||PD&&PD.touch)e.preventDefault()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DR)dragEnd(false)});
-$("grid").addEventListener("keydown",e=>{const h=e.target.closest("[data-mv]");if(!h||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();
+ZONES.forEach(Z=>{
+Z.wrap.addEventListener("touchmove",e=>{if(DR&&e.cancelable)e.preventDefault()},{passive:false});
+Z.wrap.addEventListener("contextmenu",e=>{if(DR||PD&&PD.touch)e.preventDefault()});
+Z.box.addEventListener("keydown",e=>{const h=e.target.closest("[data-mv]");if(!h||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();
   const i=+h.dataset.mv,pos=M.items.filter((x,j)=>j<i&&grpOf(x)===grpOf(M.items[i])).length,ni=moveItem(i,pos+(e.key==="ArrowUp"?-1:1));
-  const nh=document.querySelector(`#grid [data-mv="${ni}"]`);if(nh)nh.focus()});
+  const nh=Z.box.querySelector(`[data-mv="${ni}"]`);if(nh)nh.focus()})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&DR)dragEnd(false)});
 $("addItem").onclick=()=>{if(!M)return;
   if(!M.cats.length){alert("먼저 카테고리 관리에서 구분을 추가하세요.");return}
   openAdd()};
@@ -1142,8 +1155,8 @@ function renderCats(){
     <td><input class="txt" data-ck="${i}" value="${esc(c.kind)}"></td>
     <td class="c"><button class="tg" data-co="${i}" aria-expanded="${op}">항목 ${its.length}개 ${op?"▴":"▾"}</button></td>
     <td class="c"><button class="sm" data-cu="${i}" title="위로"${i?"":" disabled"}>▲</button> <button class="sm" data-cx="${i}" title="삭제">삭제</button></td></tr>`;
-    if(op)h+=`<tr class="ci"><td colspan="4">`+(its.length?`<div class="ir hd"><span>항목명</span><span>항목설명</span><span class="n">월 예산</span><span></span></div>`+
-      its.map(({it,i:j})=>`<div class="ir" data-ir="${j}"><input class="txt" data-in="${j}" value="${esc(it.name)}" placeholder="항목명" aria-label="항목명"><input class="txt" data-id="${j}" value="${esc(it.desc||"")}" placeholder="설명 입력" aria-label="항목설명"><input class="num" inputmode="numeric" data-ib="${j}" value="${N(it.budget)}" aria-label="월 예산"><button class="del" data-ix="${j}" title="이 항목 삭제" aria-label="항목 삭제">×</button></div>`).join(""):`<div class="none">아직 항목이 없습니다.</div>`)+
+    if(op)h+=`<tr class="ci"><td colspan="4">`+(its.length?`<div class="ir hd"><span></span><span>항목명</span><span>항목설명</span><span class="n">월 예산</span><span></span></div>`+
+      its.map(({it,i:j})=>`<div class="ir" data-ir="${j}"><button type="button" class="mv${its.length<2?" one":""}" data-mv="${j}" title="끌어서 순서 바꾸기 (키보드 ↑↓)" aria-label="순서 바꾸기">≡</button><input class="txt" data-in="${j}" value="${esc(it.name)}" placeholder="항목명" aria-label="항목명"><input class="txt" data-id="${j}" value="${esc(it.desc||"")}" placeholder="설명 입력" aria-label="항목설명"><input class="num" inputmode="numeric" data-ib="${j}" value="${N(it.budget)}" aria-label="월 예산"><button class="del" data-ix="${j}" title="이 항목 삭제" aria-label="항목 삭제">×</button></div>`).join(""):`<div class="none">아직 항목이 없습니다.</div>`)+
       `<button class="sm ia" data-ca="${i}">+ 항목 추가</button></td></tr>`});
   $("cmt").innerHTML=h+"</tbody>";
   $("catAll").textContent=M.cats.length&&M.cats.every(c=>OPEN.has(catKey(c)))?"모두 접기":"모두 펼치기";
